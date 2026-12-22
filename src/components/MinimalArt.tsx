@@ -59,8 +59,8 @@ export function MinimalArt({
       <defs>
         <linearGradient id={`${id}-ground`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="55%" stopColor="#FBFAFE" />
-          <stop offset="100%" stopColor={LAVENDER} />
+          <stop offset="42%" stopColor="#F6F4FD" />
+          <stop offset="100%" stopColor="#DCD2F5" />
         </linearGradient>
         <linearGradient id={`${id}-accent`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor={PURPLE} />
@@ -71,7 +71,7 @@ export function MinimalArt({
       <rect width="800" height="600" fill={`url(#${id}-ground)`} />
 
       {/* shared layout grid, barely there */}
-      <g stroke={NAVY} strokeOpacity="0.07" strokeWidth="1">
+      <g stroke={NAVY} strokeOpacity="0.1" strokeWidth="1">
         {[160, 320, 480, 640].map((x) => (
           <line key={x} x1={x} y1="0" x2={x} y2="600" />
         ))}
@@ -80,22 +80,22 @@ export function MinimalArt({
 
       {variant === 'brand' && (
         <>
-          <circle cx="400" cy="300" r="150" fill="none" stroke={NAVY} strokeOpacity="0.16" />
+          <circle cx="400" cy="300" r="150" fill="none" stroke={NAVY} strokeOpacity="0.23" />
           <motion.circle
             cx="400"
             cy="300"
             r="182"
             fill="none"
             stroke={PURPLE}
-            strokeOpacity="0.3"
+            strokeOpacity="0.43"
             strokeWidth="1"
             strokeDasharray="2 10"
             {...spin(90, '400px 300px')}
           />
-          <rect x="286" y="196" width="150" height="188" rx="10" fill="none" stroke={NAVY} strokeOpacity="0.22" />
-          <rect x="312" y="222" width="150" height="188" rx="10" fill="#FFFFFF" fillOpacity="0.85" stroke={NAVY} strokeOpacity="0.14" />
+          <rect x="286" y="196" width="150" height="188" rx="10" fill="none" stroke={NAVY} strokeOpacity="0.32" />
+          <rect x="312" y="222" width="150" height="188" rx="10" fill="#FFFFFF" fillOpacity="0.85" stroke={NAVY} strokeOpacity="0.2" />
           <circle cx="387" cy="288" r="30" fill={`url(#${id}-accent)`} />
-          <g stroke={NAVY} strokeOpacity="0.28" strokeWidth="3" strokeLinecap="round">
+          <g stroke={NAVY} strokeOpacity="0.41" strokeWidth="3" strokeLinecap="round">
             <line x1="336" y1="340" x2="424" y2="340" />
             <line x1="336" y1="358" x2="392" y2="358" />
           </g>
@@ -103,7 +103,7 @@ export function MinimalArt({
             d="M150 430c96 62 214 66 320 10 78-42 132-118 224-104"
             fill="none"
             stroke={ROYAL}
-            strokeOpacity="0.5"
+            strokeOpacity="0.72"
             strokeWidth="1.5"
             strokeLinecap="round"
             {...drawn(0.2, 2.2)}
@@ -119,18 +119,18 @@ export function MinimalArt({
       {variant === 'invitation' && (
         <>
           {/* envelope, behind */}
-          <g stroke={NAVY} strokeOpacity="0.18" fill="none">
+          <g stroke={NAVY} strokeOpacity="0.26" fill="none">
             <rect x="232" y="212" width="248" height="176" rx="8" />
             <path d="M232 224l124 88 124-88" />
           </g>
 
           {/* the invitation card, lifting out and opening */}
           <g transform="rotate(-6 420 290)">
-            <rect x="332" y="150" width="176" height="240" rx="10" fill="#FFFFFF" fillOpacity="0.94" stroke={NAVY} strokeOpacity="0.2" />
-            <line x1="420" y1="150" x2="420" y2="390" stroke={NAVY} strokeOpacity="0.12" strokeDasharray="3 6" />
-            <circle cx="420" cy="212" r="22" fill="none" stroke={PURPLE} strokeOpacity="0.55" />
+            <rect x="332" y="150" width="176" height="240" rx="10" fill="#FFFFFF" fillOpacity="0.94" stroke={NAVY} strokeOpacity="0.29" />
+            <line x1="420" y1="150" x2="420" y2="390" stroke={NAVY} strokeOpacity="0.17" strokeDasharray="3 6" />
+            <circle cx="420" cy="212" r="22" fill="none" stroke={PURPLE} strokeOpacity="0.8" />
             <circle cx="420" cy="212" r="7" fill={`url(#${id}-accent)`} />
-            <g stroke={NAVY} strokeOpacity="0.24" strokeWidth="3" strokeLinecap="round">
+            <g stroke={NAVY} strokeOpacity="0.35" strokeWidth="3" strokeLinecap="round">
               <line x1="372" y1="268" x2="468" y2="268" />
               <line x1="386" y1="288" x2="454" y2="288" />
               <line x1="396" y1="330" x2="444" y2="330" />
@@ -142,7 +142,7 @@ export function MinimalArt({
             d="M508 300c92-16 150 22 196 84"
             fill="none"
             stroke={ROYAL}
-            strokeOpacity="0.45"
+            strokeOpacity="0.65"
             strokeWidth="1.5"
             strokeDasharray="4 8"
             strokeLinecap="round"
@@ -159,7 +159,7 @@ export function MinimalArt({
       {variant === 'automation' && (
         <>
           {/* intake → agent → outputs */}
-          <g stroke={NAVY} strokeOpacity="0.2" fill="none" strokeWidth="1.5">
+          <g stroke={NAVY} strokeOpacity="0.29" fill="none" strokeWidth="1.5">
             <path d="M196 300h108" />
             <path d="M400 244V180h140" />
             <path d="M400 356v64h140" />
@@ -174,8 +174,8 @@ export function MinimalArt({
           </g>
 
           {/* inbox */}
-          <rect x="132" y="264" width="72" height="72" rx="10" fill="#FFFFFF" fillOpacity="0.9" stroke={NAVY} strokeOpacity="0.22" />
-          <g stroke={NAVY} strokeOpacity="0.3" strokeWidth="2.5" strokeLinecap="round">
+          <rect x="132" y="264" width="72" height="72" rx="10" fill="#FFFFFF" fillOpacity="0.9" stroke={NAVY} strokeOpacity="0.32" />
+          <g stroke={NAVY} strokeOpacity="0.43" strokeWidth="2.5" strokeLinecap="round">
             <line x1="150" y1="288" x2="186" y2="288" />
             <line x1="150" y1="302" x2="174" y2="302" />
             <line x1="150" y1="316" x2="180" y2="316" />
@@ -183,11 +183,11 @@ export function MinimalArt({
 
           {/* handled outputs */}
           <g>
-            <rect x="540" y="152" width="72" height="56" rx="8" fill="#FFFFFF" fillOpacity="0.9" stroke={NAVY} strokeOpacity="0.2" />
+            <rect x="540" y="152" width="72" height="56" rx="8" fill="#FFFFFF" fillOpacity="0.9" stroke={NAVY} strokeOpacity="0.29" />
             <path d="M560 180l12 12 22-24" stroke={PURPLE} strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-            <rect x="540" y="392" width="72" height="56" rx="8" fill="#FFFFFF" fillOpacity="0.9" stroke={NAVY} strokeOpacity="0.2" />
+            <rect x="540" y="392" width="72" height="56" rx="8" fill="#FFFFFF" fillOpacity="0.9" stroke={NAVY} strokeOpacity="0.29" />
             <path d="M560 420l12 12 22-24" stroke={PURPLE} strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-            <rect x="600" y="272" width="72" height="56" rx="8" fill="#FFFFFF" fillOpacity="0.9" stroke={NAVY} strokeOpacity="0.2" />
+            <rect x="600" y="272" width="72" height="56" rx="8" fill="#FFFFFF" fillOpacity="0.9" stroke={NAVY} strokeOpacity="0.29" />
             <path d="M620 300l12 12 22-24" stroke={PURPLE} strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
           </g>
 
@@ -206,7 +206,7 @@ export function MinimalArt({
       {variant === 'campaign' && (
         <>
           {/* broadcast arcs from one idea */}
-          <g fill="none" stroke={NAVY} strokeOpacity="0.16">
+          <g fill="none" stroke={NAVY} strokeOpacity="0.23">
             {[80, 140, 200, 260].map((r, i) => (
               <motion.circle
                 key={r}
@@ -229,7 +229,7 @@ export function MinimalArt({
               { x: 428, y: 452 },
             ].map((m, i) => (
               <g key={i}>
-                <circle cx={m.x} cy={m.y} r="13" fill="#FFFFFF" stroke={PURPLE} strokeOpacity="0.55" />
+                <circle cx={m.x} cy={m.y} r="13" fill="#FFFFFF" stroke={PURPLE} strokeOpacity="0.8" />
                 <circle cx={m.x} cy={m.y} r="5" fill={PURPLE} fillOpacity="0.8" />
               </g>
             ))}
@@ -240,12 +240,12 @@ export function MinimalArt({
             d="M600 470c40-8 62-40 78-92 14-46 22-92 46-118"
             fill="none"
             stroke={ROYAL}
-            strokeOpacity="0.5"
+            strokeOpacity="0.72"
             strokeWidth="2"
             strokeLinecap="round"
             {...drawn(0.5, 2)}
           />
-          <g stroke={NAVY} strokeOpacity="0.14" strokeWidth="1">
+          <g stroke={NAVY} strokeOpacity="0.2" strokeWidth="1">
             <line x1="600" y1="500" x2="770" y2="500" />
           </g>
         </>
@@ -254,7 +254,7 @@ export function MinimalArt({
       {variant === 'agentic-ai' && (
         <>
           {/* a network that decides for itself */}
-          <g stroke={NAVY} strokeOpacity="0.18" fill="none" strokeWidth="1.2">
+          <g stroke={NAVY} strokeOpacity="0.26" fill="none" strokeWidth="1.2">
             <path d="M280 220l120 80-120 80M520 220L400 300l120 80M280 220h240M280 380h240" />
           </g>
           <g>
@@ -264,7 +264,7 @@ export function MinimalArt({
               { x: 280, y: 380 },
               { x: 520, y: 380 },
             ].map((n, i) => (
-              <circle key={i} cx={n.x} cy={n.y} r="14" fill="#FFFFFF" stroke={NAVY} strokeOpacity="0.28" />
+              <circle key={i} cx={n.x} cy={n.y} r="14" fill="#FFFFFF" stroke={NAVY} strokeOpacity="0.41" />
             ))}
           </g>
           <circle cx="400" cy="300" r="38" fill={`url(#${id}-accent)`} />
@@ -274,13 +274,13 @@ export function MinimalArt({
             d="M400 190a110 110 0 1 1-78 32"
             fill="none"
             stroke={PURPLE}
-            strokeOpacity="0.45"
+            strokeOpacity="0.65"
             strokeWidth="1.5"
             strokeDasharray="4 9"
             strokeLinecap="round"
             {...drawn(0.2, 2.2)}
           />
-          <path d="M322 222l-6 26 26-8" fill="none" stroke={PURPLE} strokeOpacity="0.6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M322 222l-6 26 26-8" fill="none" stroke={PURPLE} strokeOpacity="0.85" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </>
       )}
 
@@ -288,8 +288,8 @@ export function MinimalArt({
         <>
           {/* paper on the left */}
           <g transform="rotate(-4 300 300)">
-            <rect x="200" y="180" width="176" height="232" rx="8" fill="#FFFFFF" fillOpacity="0.92" stroke={NAVY} strokeOpacity="0.2" />
-            <g stroke={NAVY} strokeOpacity="0.24" strokeWidth="3" strokeLinecap="round">
+            <rect x="200" y="180" width="176" height="232" rx="8" fill="#FFFFFF" fillOpacity="0.92" stroke={NAVY} strokeOpacity="0.29" />
+            <g stroke={NAVY} strokeOpacity="0.35" strokeWidth="3" strokeLinecap="round">
               {[224, 250, 276, 302, 328].map((y) => (
                 <line key={y} x1="228" y1={y} x2={y % 52 === 0 ? 320 : 348} y2={y} />
               ))}
@@ -321,12 +321,12 @@ export function MinimalArt({
             d="M396 300h60"
             fill="none"
             stroke={ROYAL}
-            strokeOpacity="0.55"
+            strokeOpacity="0.8"
             strokeWidth="2"
             strokeLinecap="round"
             {...drawn(0.4, 1.2)}
           />
-          <path d="M444 290l14 10-14 10" fill="none" stroke={ROYAL} strokeOpacity="0.55" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M444 290l14 10-14 10" fill="none" stroke={ROYAL} strokeOpacity="0.8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </>
       )}
 
@@ -334,14 +334,14 @@ export function MinimalArt({
         <>
           {/* layered screens, receding */}
           <g>
-            <rect x="240" y="150" width="300" height="200" rx="14" fill="#FFFFFF" fillOpacity="0.55" stroke={NAVY} strokeOpacity="0.14" />
-            <rect x="270" y="190" width="300" height="200" rx="14" fill="#FFFFFF" fillOpacity="0.75" stroke={NAVY} strokeOpacity="0.16" />
-            <rect x="300" y="230" width="300" height="200" rx="14" fill="#FFFFFF" fillOpacity="0.95" stroke={NAVY} strokeOpacity="0.2" />
+            <rect x="240" y="150" width="300" height="200" rx="14" fill="#FFFFFF" fillOpacity="0.55" stroke={NAVY} strokeOpacity="0.2" />
+            <rect x="270" y="190" width="300" height="200" rx="14" fill="#FFFFFF" fillOpacity="0.75" stroke={NAVY} strokeOpacity="0.23" />
+            <rect x="300" y="230" width="300" height="200" rx="14" fill="#FFFFFF" fillOpacity="0.95" stroke={NAVY} strokeOpacity="0.29" />
           </g>
 
           {/* the composition inside the front frame */}
           <circle cx="348" cy="278" r="18" fill={`url(#${id}-accent)`} />
-          <g stroke={NAVY} strokeOpacity="0.26" strokeWidth="3" strokeLinecap="round">
+          <g stroke={NAVY} strokeOpacity="0.38" strokeWidth="3" strokeLinecap="round">
             <line x1="384" y1="270" x2="500" y2="270" />
             <line x1="384" y1="288" x2="456" y2="288" />
             <line x1="330" y1="340" x2="560" y2="340" />
@@ -354,7 +354,7 @@ export function MinimalArt({
             d="M140 470h520"
             fill="none"
             stroke={PURPLE}
-            strokeOpacity="0.4"
+            strokeOpacity="0.58"
             strokeWidth="1.5"
             strokeLinecap="round"
             {...drawn(0.3, 1.8)}

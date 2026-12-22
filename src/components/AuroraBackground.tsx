@@ -127,6 +127,28 @@ export function AuroraBackground({
         transition={{ duration: 44, repeat: Infinity, ease: 'easeInOut', times: [0, 0.34, 0.68, 1] }}
       />
 
+      {/* A key light, high and to the left. Every shadow in the interface falls
+          down and right, so the page needs a source for them to fall from —
+          without one the panes read as stickers on a flat sheet. */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(72% 58% at 14% -6%, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.45) 32%, transparent 68%)',
+        }}
+      />
+
+      {/* The opposite end of the same lamp: the corners fall away, which lifts
+          the middle of the page forward. Very slight — at 0.06 it reads as
+          depth rather than as a vignette. */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(120% 90% at 50% 42%, transparent 52%, rgba(17,25,54,0.06) 100%)',
+        }}
+      />
+
       {particles && <Particles />}
       {!isSmall && (
         <motion.div
