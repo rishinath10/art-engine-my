@@ -69,15 +69,26 @@ export function WorkCaseStudy() {
               </div>
             </div>
 
-            <div className="h-[340px] w-full overflow-hidden rounded-[2.5rem] border border-white/70 lg:h-[520px]">
+            {/* Lifted and allowed to run past the right edge of the measure.
+                One element breaking the grid is what stops a page of stacked
+                full-width bands reading as a single flat plane. */}
+            <div
+              className="glass relative h-[340px] w-full overflow-hidden rounded-[2.5rem] lg:h-[520px] lg:-mr-10 xl:-mr-20"
+              style={{
+                boxShadow:
+                  '0 50px 90px -46px rgba(17,25,54,0.5), 0 8px 24px -12px rgba(38,63,159,0.18), inset 0 1px 0 0 rgba(255,255,255,1)',
+              }}
+            >
               <MinimalArt className="h-full w-full" variant={project.art} />
             </div>
           </div>
 
-          <div className="mt-24 grid gap-3 border-t border-navy/10 pt-14 sm:grid-cols-3 sm:gap-10">
+          {/* The hairline grid does the dividing, so the gap colour shows
+              through as the rule — the same band the About page uses. */}
+          <div className="glass mt-24 grid gap-px overflow-hidden rounded-3xl bg-navy/[0.07] sm:grid-cols-3">
             {project.results.map((r, i) => (
-              <Reveal key={r.label} delay={i * 0.08}>
-                <div className="font-display text-[clamp(2rem,4vw,3rem)] font-light text-navy">
+              <Reveal key={r.label} delay={i * 0.08} className="bg-white/40 px-8 py-10">
+                <div className="font-display text-[clamp(2rem,4vw,3rem)] font-light tabular-nums text-navy">
                   {r.value}
                 </div>
                 <div className="mt-2 font-sans text-[10px] uppercase tracking-[0.22em] text-muted">
@@ -87,10 +98,13 @@ export function WorkCaseStudy() {
             ))}
           </div>
 
-          <div className="mt-24 max-w-3xl space-y-16">
+          {/* Three rows in one pane rather than three rules floating in a
+              column: the story reads as one object, and the page stops being
+              a stack of hairlines on open ground. */}
+          <div className="glass glass-divide mt-20 rounded-3xl px-8 py-2 md:px-12">
             {chapters.map((c, i) => (
               <Reveal key={c.label} delay={i * 0.06}>
-                <div className="grid gap-4 border-t border-navy/10 pt-8 md:grid-cols-[180px_1fr] md:gap-10">
+                <div className="grid gap-4 py-10 md:grid-cols-[180px_minmax(0,40rem)] md:gap-12">
                   <h2 className="font-sans text-[10px] uppercase tracking-[0.26em] text-royal/70">
                     {c.label}
                   </h2>
