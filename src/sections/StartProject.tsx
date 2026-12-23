@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, Check } from 'lucide-react';
@@ -6,8 +6,10 @@ import { PageTransition } from '../components/PageTransition';
 import { SiteFooter } from '../components/SiteFooter';
 import { AuroraBackground } from '../components/AuroraBackground';
 import { MagneticButton } from '../components/MagneticButton';
+import { FormError, Honeypot } from '../components/FormExtras';
 import { PrivacyNote } from '../components/PrivacyNote';
 import { TransitionLink } from '../components/TransitionLink';
+import { isEmail, sendEnquiry } from '../lib/enquiry';
 
 const projectTypes = [
   'Digital Transformation',
@@ -69,6 +71,9 @@ function Choice({
 export function StartProject() {
   const [step, setStep] = useState(0);
   const [done, setDone] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
+  const flow = useRef<HTMLDivElement>(null);
   const [form, setForm] = useState<FormState>({
     type: '',
     details: '',
@@ -85,10 +90,25 @@ export function StartProject() {
     !!form.type,
     form.details.trim().length > 0,
     !!form.budget && !!form.timeline,
-    form.name.trim().length > 0 && form.email.trim().length > 0,
+    form.name.trim().length > 0 && isEmail(form.email),
   ][step];
 
-  const next = () => (step === steps.length - 1 ? setDone(true) : setStep((s) => s + 1));
+  const next = async () => {
+    if (step < steps.length - 1) return setStep((s) => s + 1);
+    if (sending) return;
+    setSending(true);
+    setError('');
+    try {
+      const { details, ...rest } = form;
+      const website = flow.current?.querySelector<HTMLInputElement>('[name=website]')?.value;
+      await sendEnquiry({ form: 'project', ...rest, message: details, website });
+      setDone(true);
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setSending(false);
+    }
+  };
 
   return (
     <PageTransition>
@@ -127,7 +147,8 @@ export function StartProject() {
                 </TransitionLink>
               </motion.div>
             ) : (
-              <motion.div key="flow" exit={{ opacity: 0 }}>
+              <motion.div key="flow" ref={flow} exit={{ opacity: 0 }} className="relative">
+                <Honeypot />
                 <div className="flex items-center gap-3">
                   {steps.map((s, i) => (
                     <div key={s.label} className="flex flex-1 flex-col gap-2">
@@ -185,7 +206,9 @@ export function StartProject() {
                         rows={6}
                         value={form.details}
                         onChange={(e) => set({ details: e.target.value })}
+                        maxLength={5000}
                         placeholder="What are you trying to achieve? Who is it for? What does success look like?"
+                        aria-label="Tell us about your project"
                         className={`mt-10 ${field} resize-none`}
                       />
                     )}
@@ -230,20 +253,29 @@ export function StartProject() {
                         <input
                           value={form.name}
                           onChange={(e) => set({ name: e.target.value })}
+                          autoComplete="name"
+                          maxLength={120}
                           placeholder="Your name"
+                          aria-label="Your name"
                           className={field}
                         />
                         <input
                           value={form.email}
                           onChange={(e) => set({ email: e.target.value })}
                           type="email"
+                          autoComplete="email"
+                          maxLength={190}
                           placeholder="Email address"
+                          aria-label="Email address"
                           className={field}
                         />
                         <input
                           value={form.company}
                           onChange={(e) => set({ company: e.target.value })}
+                          autoComplete="organization"
+                          maxLength={160}
                           placeholder="Company (optional)"
+                          aria-label="Company (optional)"
                           className={field}
                         />
                       </div>
@@ -267,12 +299,13 @@ export function StartProject() {
                   </button>
                   <MagneticButton
                     onClick={next}
-                    disabled={!canAdvance}
+                    disabled={!canAdvance || sending}
                     className={canAdvance ? '' : 'pointer-events-none opacity-35'}
                   >
-                    {step === steps.length - 1 ? 'Send Enquiry' : 'Continue'}
+                    {step < steps.length - 1 ? 'Continue' : sending ? 'Sending…' : 'Send Enquiry'}
                   </MagneticButton>
                 </div>
+                {step === steps.length - 1 && <FormError>{error}</FormError>}
                 {step === steps.length - 1 && <PrivacyNote className="mt-8 max-w-sm" />}
               </motion.div>
             )}

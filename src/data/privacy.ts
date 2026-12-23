@@ -36,6 +36,7 @@ export const privacySections: PrivacySection[] = [
       'your email address',
       'your company or organisation, if you give one',
       'whatever you tell us about the project — budget range, timeline, and the description in your own words',
+      'a scrambled code made from your network address, used only to stop repeated spam and then cleared',
     ],
   },
   {
@@ -76,7 +77,7 @@ export const privacySections: PrivacySection[] = [
       'Two suppliers necessarily touch an enquiry on its way to us, and both act on our instructions only:',
     ],
     points: [
-      'our web host, which runs the server this site is served from and passes the form submission on',
+      'our web host, which runs the server this site is served from, stores the enquiry in our database and passes it on to us',
       'our email provider, which delivers and stores the message we receive',
       'Stripe, if you buy something, to take the payment and manage any subscription',
       'Supabase, which hosts the database your order and account records are stored in',
@@ -104,7 +105,7 @@ export const privacySections: PrivacySection[] = [
   {
     heading: 'Security',
     body: [
-      'The site is served over HTTPS, so anything you send is encrypted in transit. Enquiries are stored in our email, protected by the access controls on those accounts.',
+      'The site is served over HTTPS, so anything you send is encrypted in transit. Enquiries are stored in our email and in a private database with our web host, protected by the access controls on those accounts.',
       'No system is perfect, and we would rather say so than promise otherwise. If something goes wrong that affects your data, we will tell you.',
     ],
   },

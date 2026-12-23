@@ -1,12 +1,14 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, Mail, MapPin, Phone } from 'lucide-react';
 import { PageShell } from '../components/PageShell';
 import { Reveal } from '../components/Reveal';
 import { MagneticButton } from '../components/MagneticButton';
+import { FormError, Honeypot } from '../components/FormExtras';
 import { PrivacyNote } from '../components/PrivacyNote';
 import { SocialLinks } from '../components/SocialLinks';
 import { activeSocials, legal } from '../data/site';
+import { sendEnquiry } from '../lib/enquiry';
 
 // Read from src/data/site.ts so the page, the privacy notice and the
 // structured data can never disagree about how to reach us.
@@ -22,6 +24,32 @@ const field =
 export function Contact() {
   const [open, setOpen] = useState(false);
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
+
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (sending) return;
+    const data = new FormData(e.currentTarget);
+    const value = (key: string) => String(data.get(key) ?? '');
+    setSending(true);
+    setError('');
+    try {
+      await sendEnquiry({
+        form: 'contact',
+        name: value('name'),
+        email: value('email'),
+        company: value('company'),
+        message: value('message'),
+        website: value('website'),
+      });
+      setSent(true);
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setSending(false);
+    }
+  };
 
   return (
     <PageShell
@@ -105,22 +133,24 @@ export function Contact() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -12 }}
                   transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    setSent(true);
-                  }}
-                  className="space-y-6"
+                  onSubmit={submit}
+                  className="relative space-y-6"
                 >
+                  <Honeypot />
                   {[
-                    { placeholder: 'Your name', type: 'text' },
-                    { placeholder: 'Email address', type: 'email' },
-                    { placeholder: 'Company (optional)', type: 'text', optional: true },
+                    { name: 'name', placeholder: 'Your name', type: 'text', autoComplete: 'name', max: 120 },
+                    { name: 'email', placeholder: 'Email address', type: 'email', autoComplete: 'email', max: 190 },
+                    { name: 'company', placeholder: 'Company (optional)', type: 'text', autoComplete: 'organization', max: 160, optional: true },
                   ].map((f, i) => (
                     <motion.input
                       key={f.placeholder}
                       required={!f.optional}
+                      name={f.name}
                       type={f.type}
+                      autoComplete={f.autoComplete}
+                      maxLength={f.max}
                       placeholder={f.placeholder}
+                      aria-label={f.placeholder}
                       initial={{ opacity: 0, y: 14 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.6, delay: 0.08 * i, ease: [0.22, 1, 0.36, 1] }}
@@ -130,7 +160,10 @@ export function Contact() {
                   <motion.textarea
                     required
                     rows={4}
+                    name="message"
+                    maxLength={5000}
                     placeholder="Tell us a little about your project"
+                    aria-label="Tell us a little about your project"
                     initial={{ opacity: 0, y: 14 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.6, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
@@ -142,7 +175,10 @@ export function Contact() {
                     transition={{ duration: 0.6, delay: 0.32 }}
                     className="pt-2"
                   >
-                    <MagneticButton type="submit">Send Message</MagneticButton>
+                    <MagneticButton type="submit" disabled={sending} className={sending ? 'opacity-60' : ''}>
+                      {sending ? 'Sending…' : 'Send Message'}
+                    </MagneticButton>
+                    <FormError>{error}</FormError>
                     <PrivacyNote className="mt-6 max-w-sm" />
                   </motion.div>
                 </motion.form>

@@ -16,7 +16,7 @@ export function Terms() {
       }
       intro="What you get, what it costs, how to cancel, and when we refund."
     >
-      <LegalDocument updated={legal.updated} sections={termsSections} />
+      <LegalDocument updated={legal.termsUpdated} sections={termsSections} />
     </PageShell>
   );
 }
