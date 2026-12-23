@@ -94,7 +94,7 @@ function measure(w: number, h: number): Geometry {
   const phone = w < 768;
   const r = phone ? w * 0.86 : Math.min(w * 0.62, h * 1.02);
   // short screens give up some of the globe before it reaches the copy above
-  const shown = phone ? Math.min(r * 0.21 + 56, h * 0.16) : r * 0.21 + 76;
+  const shown = phone ? Math.min(r * 0.21 + 56, h * 0.16) : r * 0.21 + 58;
   return { w, h, r, top: h - shown };
 }
 

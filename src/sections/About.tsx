@@ -1,6 +1,6 @@
 import { PageShell } from '../components/PageShell';
-import { ParallaxPanel } from '../components/ParallaxPanel';
 import { Reveal } from '../components/Reveal';
+import { art } from '../data/art';
 import { company } from '../data/site';
 
 // The founding year rather than a count of years, so the figure never needs
@@ -74,7 +74,11 @@ export function About() {
         </Reveal>
 
         <Reveal delay={0.15}>
-          <ParallaxPanel className="h-[380px] w-full lg:h-[600px]" seed={1} strength={20} />
+          <img
+            src={art.artEngine}
+            alt="An easel standing on gears, painted by a robotic arm"
+            className="aspect-[4/5] w-full rounded-[2.5rem] object-cover shadow-[0_50px_90px_-46px_rgba(17,25,54,0.5)]"
+          />
         </Reveal>
       </div>
 

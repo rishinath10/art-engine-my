@@ -3,7 +3,6 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { PageTransition } from '../components/PageTransition';
 import { SiteFooter } from '../components/SiteFooter';
 import { AuroraBackground } from '../components/AuroraBackground';
-import { MinimalArt } from '../components/MinimalArt';
 import { Reveal } from '../components/Reveal';
 import { projects } from '../data/projects';
 import { TransitionLink } from '../components/TransitionLink';
@@ -73,13 +72,13 @@ export function WorkCaseStudy() {
                 One element breaking the grid is what stops a page of stacked
                 full-width bands reading as a single flat plane. */}
             <div
-              className="glass relative h-[340px] w-full overflow-hidden rounded-[2.5rem] lg:h-[520px] lg:-mr-10 xl:-mr-20"
+              className="glass relative h-[340px] overflow-hidden rounded-[2.5rem] lg:h-[520px] lg:-mr-10"
               style={{
                 boxShadow:
                   '0 50px 90px -46px rgba(17,25,54,0.5), 0 8px 24px -12px rgba(38,63,159,0.18), inset 0 1px 0 0 rgba(255,255,255,1)',
               }}
             >
-              <MinimalArt className="h-full w-full" variant={project.art} />
+              <img src={project.art} alt="" className="h-full w-full object-cover" />
             </div>
           </div>
 

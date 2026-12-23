@@ -5,7 +5,6 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { PageTransition } from '../components/PageTransition';
 import { SiteFooter } from '../components/SiteFooter';
 import { AuroraBackground } from '../components/AuroraBackground';
-import { MinimalArt } from '../components/MinimalArt';
 import { insights } from '../data/insights';
 import { TransitionLink } from '../components/TransitionLink';
 
@@ -65,7 +64,7 @@ export function InsightsArticle() {
           </div>
 
           <div className="mx-auto mt-14 aspect-[16/9] max-w-4xl overflow-hidden rounded-[2.5rem] border border-white/70">
-            <MinimalArt className="h-full w-full" variant={post.art} />
+            <img src={post.art} alt="" className="h-full w-full object-cover" />
           </div>
 
           <article className="mx-auto mt-16 max-w-2xl space-y-8">

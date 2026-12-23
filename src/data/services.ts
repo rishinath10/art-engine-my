@@ -1,7 +1,9 @@
+import { art } from './art';
 import type { ToolId } from './tools';
 
 export interface Service {
   slug: string;
+  art: string;
   title: string;
   tagline: string;
   description: string;
@@ -14,6 +16,7 @@ export interface Service {
 export const services: Service[] = [
   {
     slug: 'digital-transformation',
+    art: art.serviceTransformation,
     title: 'Digital Transformation',
     tagline: 'Modernize your business for the future.',
     description:
@@ -28,6 +31,7 @@ export const services: Service[] = [
   },
   {
     slug: 'agentic-ai-solutions',
+    art: art.serviceAgenticAi,
     title: 'Agentic AI Solutions',
     tagline: 'Intelligent automation and AI agents for smarter operations.',
     description:
@@ -52,6 +56,7 @@ export const services: Service[] = [
   },
   {
     slug: 'creative-digital-experiences',
+    art: art.serviceCreative,
     title: 'Creative Digital Experiences',
     tagline: 'Web, apps, branding and immersive digital experiences.',
     description:
@@ -75,6 +80,7 @@ export const services: Service[] = [
   },
   {
     slug: 'strategy-consulting',
+    art: art.serviceStrategy,
     title: 'Strategy & Consulting',
     tagline: 'From ideas to execution, we create measurable impact.',
     description:
@@ -89,6 +95,7 @@ export const services: Service[] = [
   },
   {
     slug: 'technology-solutions',
+    art: art.serviceTechnology,
     title: 'Technology Solutions',
     tagline: 'Custom tools, integrations and technology tailored to business needs.',
     description:
@@ -103,6 +110,7 @@ export const services: Service[] = [
   },
   {
     slug: 'business-digitalization',
+    art: art.serviceBusinessDigitalization,
     title: 'Business Digitalization',
     tagline: 'Turn manual processes into connected digital workflows.',
     description:
