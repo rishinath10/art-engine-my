@@ -15,7 +15,8 @@ export interface Project {
   challenge: string;
   approach: string;
   outcome: string;
-  results: { value: string; label: string }[];
+  /** Real, client-confirmed figures only. The band is hidden while this is empty. */
+  results?: { value: string; label: string }[];
 }
 
 export const projects: Project[] = [
@@ -38,11 +39,6 @@ export const projects: Project[] = [
       'We started with the brand system: typography, palette, photographic direction and a set of composition rules that could survive being applied by different teams. Then we rebuilt the storefront around editorial storytelling instead of grid-of-products merchandising.',
     outcome:
       'A single identity that holds together from packaging to campaign, and a storefront that gives the product room to be desired rather than merely listed.',
-    results: [
-      { value: '2.4×', label: 'Time on site' },
-      { value: '+68%', label: 'Conversion rate' },
-      { value: '4 wks', label: 'To first launch' },
-    ],
   },
   {
     slug: 'e-invitation-platform',
@@ -62,12 +58,7 @@ export const projects: Project[] = [
     approach:
       'We designed a template system with real typographic craft, then built the reveal experience — how an invitation opens on a guest phone — as the centrepiece rather than an afterthought. Host tooling sits behind it, deliberately plain.',
     outcome:
-      'Hosts send something they are proud of, and guests respond faster because replying takes one tap rather than a phone call.',
-    results: [
-      { value: '92%', label: 'RSVP completion' },
-      { value: '3 days', label: 'Faster responses' },
-      { value: '40k+', label: 'Invitations sent' },
-    ],
+      'Hosts send something they are proud of, and replying takes guests one tap rather than a phone call.',
   },
   {
     slug: 'business-automation',
@@ -87,12 +78,7 @@ export const projects: Project[] = [
     approach:
       'We mapped the workflows before writing a line of code, then handed well-defined slices to agents with clear guardrails and a human check where judgment mattered. Everything else stayed exactly where the team already worked.',
     outcome:
-      'The same team now handles roughly double the intake volume, and reporting arrives on schedule without anyone chasing it.',
-    results: [
-      { value: '−31 hrs', label: 'Admin per week' },
-      { value: '2×', label: 'Intake capacity' },
-      { value: '99.2%', label: 'Routing accuracy' },
-    ],
+      'Intake, scheduling and reporting run through agents instead of a shared inbox and a spreadsheet, with a person still making the calls that need judgment.',
   },
   {
     slug: 'digital-campaign',
@@ -112,11 +98,6 @@ export const projects: Project[] = [
     approach:
       'We built one idea with deliberate room in it: a fixed creative spine with market-specific casting, copy and cultural detail layered on top. Production was designed as a system so each market could assemble assets without a new shoot.',
     outcome:
-      'A launch that read as local in every market while remaining unmistakably one campaign, produced at roughly the cost of one and a half.',
-    results: [
-      { value: '4', label: 'Markets launched' },
-      { value: '+142%', label: 'Engagement vs. prior' },
-      { value: '−38%', label: 'Cost per acquisition' },
-    ],
+      'A launch that read as local in every market while remaining unmistakably one campaign, assembled without a new shoot for each.',
   },
 ];

@@ -84,18 +84,20 @@ export function WorkCaseStudy() {
 
           {/* The hairline grid does the dividing, so the gap colour shows
               through as the rule — the same band the About page uses. */}
-          <div className="glass mt-24 grid gap-px overflow-hidden rounded-3xl bg-navy/[0.07] sm:grid-cols-3">
-            {project.results.map((r, i) => (
-              <Reveal key={r.label} delay={i * 0.08} className="bg-white/40 px-8 py-10">
-                <div className="font-display text-[clamp(2rem,4vw,3rem)] font-light tabular-nums text-navy">
-                  {r.value}
-                </div>
-                <div className="mt-2 font-sans text-[10px] uppercase tracking-[0.22em] text-muted">
-                  {r.label}
-                </div>
-              </Reveal>
-            ))}
-          </div>
+          {project.results && (
+            <div className="glass mt-24 grid gap-px overflow-hidden rounded-3xl bg-navy/[0.07] sm:grid-cols-3">
+              {project.results.map((r, i) => (
+                <Reveal key={r.label} delay={i * 0.08} className="bg-white/40 px-8 py-10">
+                  <div className="font-display text-[clamp(2rem,4vw,3rem)] font-light tabular-nums text-navy">
+                    {r.value}
+                  </div>
+                  <div className="mt-2 font-sans text-[10px] uppercase tracking-[0.22em] text-muted">
+                    {r.label}
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+          )}
 
           {/* Three rows in one pane rather than three rules floating in a
               column: the story reads as one object, and the page stops being
