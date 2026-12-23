@@ -7,7 +7,7 @@ import { SocialLinks } from '../components/SocialLinks';
 import { activeSocials, STORY_VIDEO_URL } from '../data/site';
 import { PageTransition } from '../components/PageTransition';
 import { AuroraBackground } from '../components/AuroraBackground';
-import { ParallaxPanel } from '../components/ParallaxPanel';
+import { Globe } from '../components/Globe';
 import { HeroNavigation } from '../components/HeroNavigation';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useScrollLock } from '../hooks/useScrollLock';
@@ -58,7 +58,7 @@ export function Home() {
         data-cursor="PLAY"
         onClick={playStory}
         aria-label={STORY_VIDEO_URL ? 'Watch our story' : 'Read our story'}
-        className="group mt-7 flex items-center gap-4 font-sans text-[10px] font-normal uppercase tracking-[0.24em] text-navy [@media(max-height:760px)]:mt-4 lg:mt-11"
+        className="group mt-6 flex items-center gap-4 rounded-full border border-white bg-white/85 py-1.5 pl-1.5 pr-6 shadow-[0_14px_34px_-16px_rgba(17,25,54,0.45)] lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none font-sans text-[10px] font-normal uppercase tracking-[0.24em] text-navy [@media(max-height:760px)]:mt-4 lg:mt-11"
       >
         <span className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-purple to-royal text-white transition-transform duration-500 group-hover:scale-110">
           <Play size={12} fill="currentColor" />
@@ -73,48 +73,18 @@ export function Home() {
       <div className="relative h-dvh w-full overflow-hidden bg-offwhite">
         <AuroraBackground />
 
-        <div className="pointer-events-none absolute inset-y-0 right-0 z-0 hidden w-[29vw] max-w-[480px] lg:block">
-          <div
-            className="h-full w-full"
-            style={{
-              maskImage: 'linear-gradient(to right, transparent 8%, rgba(0,0,0,0.55) 40%, black 72%)',
-              WebkitMaskImage:
-                'linear-gradient(to right, transparent 8%, rgba(0,0,0,0.55) 40%, black 72%)',
-            }}
-          >
-            <ParallaxPanel
-              className="h-full w-full"
-              radius="42% 0 0 46% / 50% 0 0 54%"
-              strength={22}
-            />
-          </div>
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1.1, delay: 1.1, ease: [0.22, 1, 0.36, 1] }}
-            className="glass absolute bottom-24 right-10 flex max-w-[250px] items-center gap-3 rounded-2xl p-3.5"
-            style={{
-              boxShadow:
-                '0 24px 60px -34px rgba(17,25,54,0.5), inset 0 1px 0 0 rgba(255,255,255,0.8)',
-            }}
-          >
-            <span className="h-11 w-11 shrink-0 rounded-xl bg-gradient-to-br from-purple-light to-royal" />
-            <p className="font-serif text-[12px] leading-snug text-navy">
-              Transforming Businesses Through Digital Experiences
-            </p>
-          </motion.div>
-        </div>
+        <Globe dimmed={!!active} />
 
         <motion.div
           {...rise}
           transition={{ duration: 1, delay: 0.9, ease: [0.22, 1, 0.36, 1] }}
-          className="absolute right-6 top-7 z-20 hidden items-center gap-3 font-sans text-[10px] font-light uppercase tracking-[0.3em] text-muted lg:flex xl:right-16 xl:top-10"
+          className="absolute left-12 top-8 z-20 hidden items-center gap-3 font-sans text-[10px] font-light uppercase tracking-[0.3em] text-muted lg:flex xl:left-16 xl:top-10"
         >
           Creativity. Technology. <span className="text-navy">Digitalization</span>
           <span className="h-px w-10 bg-navy/20" />
         </motion.div>
 
-        <div className="relative z-10 flex h-full flex-col px-6 lg:grid lg:grid-cols-[0.95fr_1.15fr_0.62fr] lg:items-center lg:gap-8 lg:px-12 xl:px-16">
+        <div className="relative z-10 flex h-full flex-col px-6 lg:grid lg:grid-cols-[0.85fr_1.15fr] lg:items-center lg:gap-8 lg:px-12 xl:px-16">
           <div className="flex min-h-0 flex-1 flex-col items-center justify-center pt-10 text-center [@media(max-height:760px)]:pt-6 lg:flex-none lg:justify-start lg:items-start lg:pt-0 lg:text-left">
             <motion.p
               {...rise}
@@ -162,8 +132,6 @@ export function Home() {
           >
             {supporting}
           </motion.div>
-
-          <div className="hidden lg:block" aria-hidden="true" />
         </div>
 
         <motion.div
@@ -203,7 +171,7 @@ export function Home() {
             {activeSocials.length > 0 ? (
               <SocialLinks className="gap-4 text-navy" />
             ) : (
-              <span className="text-muted/70">© {new Date().getFullYear()} Art Engine My</span>
+              <span className="hidden text-muted/70 min-[380px]:inline">© {new Date().getFullYear()} Art Engine My</span>
             )}
             <TransitionLink
               to="/privacy"
