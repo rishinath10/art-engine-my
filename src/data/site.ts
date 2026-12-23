@@ -53,7 +53,7 @@ export const company = {
 export const legal = {
   entity: 'Art Engine My Solutions',
   registrationNumber: '',
-  email: 'hello@artengine.my',
+  email: 'hello@artenginemy.com',
   /** As written on the page. */
   phone: '+60 18-929 3609',
   /** Same number, dialable — for tel: links and structured data. */
