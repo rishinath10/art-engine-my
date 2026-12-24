@@ -64,7 +64,7 @@ export const legal = {
   /** How long enquiry details are kept once a conversation ends. */
   retention: '24 months',
   /** Last substantive revision of the privacy notice, shown at its head. */
-  updated: '23 December 2026',
+  updated: '24 December 2026',
   /** Same, for the terms page. */
   termsUpdated: '5 September 2026',
   /** Flip to true when analytics goes in — it turns on the measurement section. */

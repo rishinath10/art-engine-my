@@ -7,10 +7,8 @@ import { TransitionLink } from '../components/TransitionLink';
 import { legal } from '../data/site';
 
 /**
- * Where Stripe returns the customer. Deliberately says nothing a webhook has
- * not confirmed: the order row is written by stripe-webhook, which may land a
- * moment after this page does, so this confirms the payment and points at the
- * account page rather than listing anything.
+ * Where Stripe returns the customer. It records nothing: the order is saved
+ * and emailed to us by api/stripe-webhook.php, whether or not this page loads.
  */
 export function CheckoutSuccess() {
   return (
@@ -66,7 +64,7 @@ export function CheckoutSuccess() {
               data-cursor="OPEN"
               className="rounded-full bg-navy px-7 py-3.5 font-sans text-[11px] font-medium uppercase tracking-[0.16em] text-white transition-colors duration-300 hover:bg-purple"
             >
-              View my orders
+              Manage a plan
             </TransitionLink>
             <TransitionLink
               to="/"
@@ -90,7 +88,9 @@ export function CheckoutSuccess() {
           </motion.p>
         </main>
 
-        <SiteFooter />
+        <div className="px-6 md:px-0">
+          <SiteFooter />
+        </div>
       </div>
     </PageTransition>
   );

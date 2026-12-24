@@ -52,7 +52,7 @@ const staticMeta: Record<string, PageMeta> = {
   },
   '/account': {
     title: `Your Account — ${SITE}`,
-    description: 'Sign in to see your orders, subscriptions and billing.',
+    description: 'Manage a monthly plan, or get help with something you bought.',
   },
   '/checkout/success': {
     title: `Thank You — ${SITE}`,

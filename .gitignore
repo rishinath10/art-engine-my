@@ -26,3 +26,7 @@ dist-ssr
 
 # Reference material, not shipped
 reference/
+
+# Stripe keys: only ever on the server
+shop-config.php
+enquiry-config.php

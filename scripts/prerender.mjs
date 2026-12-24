@@ -13,6 +13,7 @@ const {
   clientPaths,
   metaForPath,
   schemasForPath,
+  products,
   SITE_URL,
   SITE_NAME,
   OG_IMAGE,
@@ -164,6 +165,22 @@ writeFileSync(join(dist, 'sitemap.xml'), sitemap);
 writeFileSync(
   join(dist, 'robots.txt'),
   `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`,
+);
+
+// --- api/_catalogue.php ----------------------------------------------------
+// The checkout reads its prices from here, never from the browser. Generated
+// from the same list the cards are drawn from, so the two cannot disagree.
+const catalogue = products.map(({ slug, name, kind, amountSen, interval, tagline }) => ({
+  slug,
+  name,
+  kind,
+  amountSen,
+  interval,
+  tagline,
+}));
+writeFileSync(
+  join(dist, 'api', '_catalogue.php'),
+  `<?php\nreturn json_decode(<<<'JSON'\n${JSON.stringify(catalogue, null, 2)}\nJSON, true);\n`,
 );
 
 rmSync(join(root, 'dist-ssr'), { recursive: true, force: true });

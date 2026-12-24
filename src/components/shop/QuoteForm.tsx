@@ -4,8 +4,8 @@ import { Check } from 'lucide-react';
 import { MagneticButton } from '../MagneticButton';
 import { PrivacyNote } from '../PrivacyNote';
 import { quoteInterests } from '../../data/shop';
-import { getSupabase } from '../../lib/supabase';
-import { legal } from '../../data/site';
+import { sendEnquiry } from '../../lib/enquiry';
+import { FormError, Honeypot } from '../FormExtras';
 
 const field =
   'w-full border-b border-navy/12 bg-transparent py-4 font-sans text-[15px] font-light text-navy outline-none transition-colors duration-300 placeholder:text-muted/60 focus:border-purple';
@@ -14,8 +14,7 @@ type Status = 'idle' | 'sending' | 'sent' | 'error';
 
 /**
  * Custom work does not have a fixed price, so it takes a brief rather than a
- * checkout. Writes straight to the `quote_requests` table — anonymous insert
- * is allowed, reading back is not.
+ * checkout. Arrives the same way as the Start a Project form.
  */
 export function QuoteForm() {
   const [status, setStatus] = useState<Status>('idle');
@@ -24,36 +23,25 @@ export function QuoteForm() {
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
-
-    // Honeypot. A real person never sees this field, so anything in it is a bot.
-    // Report success either way, so the bot learns nothing.
-    if (String(form.get('website') || '').trim()) {
-      setStatus('sent');
-      return;
-    }
-
-    const supabase = getSupabase();
-    if (!supabase) {
-      setStatus('error');
-      setError(`This form is not connected yet. Please email ${legal.email} and we will reply the same way.`);
-      return;
-    }
+    const text = (name: string) => String(form.get(name) ?? '').trim();
+    const phone = text('phone');
 
     setStatus('sending');
-    const { error: insertError } = await supabase.from('quote_requests').insert({
-      name: String(form.get('name') || '').trim(),
-      email: String(form.get('email') || '').trim(),
-      phone: String(form.get('phone') || '').trim() || null,
-      interest: String(form.get('interest') || '').trim() || null,
-      message: String(form.get('message') || '').trim(),
-    });
-
-    if (insertError) {
+    setError('');
+    try {
+      await sendEnquiry({
+        form: 'project',
+        name: text('name'),
+        email: text('email'),
+        type: text('interest'),
+        message: phone ? `${text('message')}\n\nPhone: ${phone}` : text('message'),
+        website: text('website'),
+      });
+      setStatus('sent');
+    } catch (err) {
+      setError((err as Error).message);
       setStatus('error');
-      setError(`We could not send that. Please email ${legal.email} instead.`);
-      return;
     }
-    setStatus('sent');
   };
 
   return (
@@ -126,24 +114,14 @@ export function QuoteForm() {
               />
             </div>
 
-            {/* Honeypot: off-screen rather than display:none, which some bots skip. */}
-            <div aria-hidden="true" className="absolute left-[-9999px] h-px w-px overflow-hidden">
-              <label>
-                Website
-                <input name="website" tabIndex={-1} autoComplete="off" />
-              </label>
-            </div>
+            <Honeypot />
 
             <div className="mt-9">
               <MagneticButton type="submit" disabled={status === 'sending'}>
                 {status === 'sending' ? 'Sending…' : 'Send request'}
               </MagneticButton>
               <PrivacyNote className="mt-6 max-w-sm" />
-              {status === 'error' && (
-                <p role="alert" className="mt-4 max-w-sm font-sans text-[12.5px] font-light leading-relaxed text-navy/70">
-                  {error}
-                </p>
-              )}
+              <FormError>{error}</FormError>
             </div>
           </motion.form>
         )}

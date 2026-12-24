@@ -2,6 +2,7 @@ import { Reveal } from '../Reveal';
 import { ProductCard } from './ProductCard';
 import { QuoteForm } from './QuoteForm';
 import { products, productGroups } from '../../data/shop';
+import { useShop } from '../../lib/checkout';
 
 /**
  * Sits at the foot of Services, after the six practices. Fixed-scope packages
@@ -9,6 +10,8 @@ import { products, productGroups } from '../../data/shop';
  * path below.
  */
 export function ShopSection() {
+  const shop = useShop();
+
   return (
     <section id="shop" className="mt-28 scroll-mt-24">
       <Reveal>
@@ -24,6 +27,11 @@ export function ShopSection() {
           Fixed scope, fixed price, no quote needed. Prices are in ringgit and are what you
           pay — there is no tax added at checkout.
         </p>
+        {shop?.test && (
+          <p role="status" className="mt-6 inline-block rounded-full bg-navy px-5 py-2.5 font-sans text-[13px] text-white">
+            Test mode: only you can see this, and no real money is taken.
+          </p>
+        )}
       </Reveal>
 
       {productGroups.map((group) => {
@@ -44,7 +52,7 @@ export function ShopSection() {
 
             <div className="mt-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
               {inGroup.map((product, i) => (
-                <ProductCard key={product.slug} product={product} index={i} />
+                <ProductCard key={product.slug} product={product} index={i} open={shop?.open ?? true} />
               ))}
             </div>
           </div>

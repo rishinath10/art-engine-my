@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, Loader2 } from 'lucide-react';
 import { formatPrice, type Product } from '../../data/shop';
-import { getSupabase, isShopLive } from '../../lib/supabase';
+import { openCheckout } from '../../lib/checkout';
 
 /**
  * A denser pane than the site's .glass: a card you are meant to act on has to
@@ -23,34 +23,37 @@ const surfaceStyle = {
 
 type Status = 'idle' | 'loading' | 'error';
 
-export function ProductCard({ product, index }: { product: Product; index: number }) {
+interface Props {
+  product: Product;
+  index: number;
+  /** False only once the server has said online payment is off. */
+  open: boolean;
+}
+
+export function ProductCard({ product, index, open }: Props) {
   const [status, setStatus] = useState<Status>('idle');
   const [message, setMessage] = useState('');
 
   const subscription = product.kind === 'subscription';
 
-  const checkout = async () => {
-    const supabase = getSupabase();
-    if (!supabase) {
-      setStatus('error');
-      setMessage('Online checkout is not switched on yet. Email us and we will invoice you.');
-      return;
-    }
+  // Coming back from Stripe with the Back button restores the page exactly as
+  // it was left, which would strand the button on "Opening checkout".
+  useEffect(() => {
+    const reset = (e: PageTransitionEvent) => {
+      if (e.persisted) setStatus('idle');
+    };
+    window.addEventListener('pageshow', reset);
+    return () => window.removeEventListener('pageshow', reset);
+  }, []);
 
+  const checkout = async () => {
     setStatus('loading');
     setMessage('');
     try {
-      // Only the slug goes up. The edge function reads the price from the
-      // products table, so a tampered request cannot change what is charged.
-      const { data, error } = await supabase.functions.invoke('create-checkout-session', {
-        body: { slug: product.slug },
-      });
-      if (error) throw error;
-      if (!data?.url) throw new Error('No checkout URL returned');
-      window.location.href = data.url;
-    } catch {
+      window.location.assign(await openCheckout(product.slug));
+    } catch (err) {
+      setMessage((err as Error).message);
       setStatus('error');
-      setMessage('We could not open checkout. Please try again, or email us to arrange payment.');
     }
   };
 
@@ -120,9 +123,9 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
             {message}
           </p>
         )}
-        {!isShopLive() && status === 'idle' && (
+        {!open && status === 'idle' && (
           <p className="mt-4 font-sans text-[10px] uppercase tracking-[0.2em] text-muted/80">
-            Preview — checkout not connected
+            Online payment opening soon
           </p>
         )}
       </div>

@@ -1,13 +1,7 @@
 /**
- * The catalogue.
- *
- * Supabase's `products` table is the source of truth for what a customer is
- * actually charged — the checkout function reads the price from there and the
- * browser never sends an amount. This list mirrors it so the section can be
- * prerendered into static HTML and still render with no network at all.
- *
- * Keep the two in step: slug, name, amount and interval must match the rows in
- * supabase/migrations/001_schema.sql.
+ * The catalogue, and the only place a price is written. The build copies it to
+ * api/_catalogue.php, which is what the checkout charges from; the browser only
+ * ever sends a slug. Changing a price here does not change plans already sold.
  */
 
 export type ProductKind = 'one_off' | 'subscription';
@@ -18,7 +12,7 @@ export interface Product {
   name: string;
   group: ProductGroup;
   kind: ProductKind;
-  /** Minor units, as the database stores them. RM 750 is 75000 sen. */
+  /** Minor units, as Stripe counts them. RM 750 is 75000 sen. */
   amountSen: number;
   interval: 'month' | null;
   tagline: string;

@@ -36,7 +36,7 @@ export const privacySections: PrivacySection[] = [
       'your email address',
       'your company or organisation, if you give one',
       'whatever you tell us about the project — budget range, timeline, and the description in your own words',
-      'a scrambled code made from your network address, used only to stop repeated spam and then cleared',
+      'a scrambled code made from your network address, used only to stop repeated spam and then cleared. The checkout buttons use the same code to stop misuse',
     ],
   },
   {
@@ -74,13 +74,12 @@ export const privacySections: PrivacySection[] = [
   {
     heading: 'Who else handles it',
     body: [
-      'Two suppliers necessarily touch an enquiry on its way to us, and both act on our instructions only:',
+      'A few suppliers handle your details so that we can reply to you or fulfil an order:',
     ],
     points: [
-      'our web host, which runs the server this site is served from, stores the enquiry in our database and passes it on to us',
+      'our web host, which runs the server this site is served from, stores your enquiry or order in our database and passes it on to us',
       'our email provider, which delivers and stores the message we receive',
       'Stripe, if you buy something, to take the payment and manage any subscription',
-      'Supabase, which hosts the database your order and account records are stored in',
     ],
   },
   {
