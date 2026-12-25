@@ -2,12 +2,6 @@ import artEngine from '../assets/art/art-engine.webp';
 import insightAgenticAi from '../assets/art/insight-agentic-ai.webp';
 import insightDigitalization from '../assets/art/insight-digitalization.webp';
 import insightExperience from '../assets/art/insight-experience.webp';
-import nodeAbout from '../assets/art/node-about.webp';
-import nodeContact from '../assets/art/node-contact.webp';
-import nodeInsights from '../assets/art/node-insights.webp';
-import nodeServices from '../assets/art/node-services.webp';
-import nodeStart from '../assets/art/node-start.webp';
-import nodeWork from '../assets/art/node-work.webp';
 import serviceAgenticAi from '../assets/art/service-agentic-ai-solutions.webp';
 import serviceBusinessDigitalization from '../assets/art/service-business-digitalization.webp';
 import serviceCreative from '../assets/art/service-creative-digital-experiences.webp';
@@ -38,14 +32,4 @@ export const art = {
   workBrand,
   workCampaign,
   workInvitation,
-};
-
-/** The object on each homepage node, keyed by nav id. */
-export const nodeArt: Record<string, string> = {
-  about: nodeAbout,
-  services: nodeServices,
-  work: nodeWork,
-  insights: nodeInsights,
-  contact: nodeContact,
-  'start-a-project': nodeStart,
 };
