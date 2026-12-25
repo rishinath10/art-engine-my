@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { NavigationNode } from './NavigationNode';
-import { Logo } from './Logo';
+import { GlassLogo } from './GlassLogo';
 import { navNodes, type NavNode } from '../data/navigation';
 import { useTransition } from '../context/TransitionContext';
 import { useMediaQuery } from '../hooks/useMediaQuery';
@@ -92,13 +92,12 @@ export function HeroNavigation({
           </svg>
 
           <motion.div
-            className="absolute left-1/2 top-1/2 z-10 flex items-center justify-center"
-            style={{ width: '38%', height: '38%', marginLeft: '-19%', marginTop: '-19%' }}
+            className="absolute inset-0 z-10 m-auto h-fit w-[44%] [@media(max-height:760px)]:w-[37%]"
             initial={{ opacity: 0, scale: 0.86 }}
             animate={{ opacity: 1, scale: hovered ? 1.04 : 1 }}
             transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
           >
-            <Logo className="w-full" />
+            <GlassLogo className="w-full" />
           </motion.div>
 
           {navNodes.map((node, i) => {
@@ -112,7 +111,7 @@ export function HeroNavigation({
                 index={i}
                 compact
                 labelMode="radial"
-                outwardOffset={66}
+                outwardOffset={63}
                 wrapperStyle={{
                   left: `${50 + RING_RADIUS_COMPACT * cos}%`,
                   top: `${50 + RING_RADIUS_COMPACT * sin}%`,
@@ -206,8 +205,7 @@ export function HeroNavigation({
         </motion.svg>
 
         <motion.div
-          className="absolute left-1/2 top-1/2 z-10 flex items-center justify-center"
-          style={{ width: '44%', height: '44%', marginLeft: '-22%', marginTop: '-22%' }}
+          className="absolute inset-0 z-10 m-auto h-fit w-[53%] [@media(max-height:760px)]:w-[45%]"
           initial={{ opacity: 0, scale: 0.86 }}
           animate={{
             opacity: 1,
@@ -221,7 +219,7 @@ export function HeroNavigation({
             y: { type: 'spring', damping: 28, stiffness: 55, mass: 0.9 },
           }}
         >
-          <Logo className="w-full" />
+          <GlassLogo className="w-full" />
         </motion.div>
 
         {navNodes.map((node, i) => {

@@ -1,6 +1,5 @@
 import { useRef, type CSSProperties } from 'react';
 import { motion } from 'framer-motion';
-import { nodeArt } from '../data/art';
 import type { NavNode } from '../data/navigation';
 
 interface NavigationNodeProps {
@@ -32,8 +31,9 @@ export function NavigationNode({
   onSelect,
 }: NavigationNodeProps) {
   const ref = useRef<HTMLButtonElement>(null);
+  const Icon = node.icon;
 
-  const size = compact ? 64 : 104;
+  const size = compact ? 54 : 64;
   const gap = size / 2 + (compact ? 13 : 18);
   const horizontal = labelMode === 'auto' && Math.abs(direction.x) > 0.5;
   const radial = labelMode === 'radial';
@@ -71,10 +71,10 @@ export function NavigationNode({
         onFocus={() => onHover(node)}
         onBlur={() => onHover(null)}
         onClick={handleSelect}
-        className={`z-20 overflow-hidden rounded-full border-[3px] transition-colors duration-500 ${
+        className={`z-20 flex items-center justify-center rounded-full border transition-colors duration-500 ${
           isActive
-            ? 'border-purple bg-lavender'
-            : 'border-white bg-lavender'
+            ? 'border-royal/60 bg-gradient-to-br from-purple to-royal'
+            : 'border-white/70 bg-white/55 backdrop-blur-md'
         }`}
         style={{
           width: size,
@@ -84,7 +84,7 @@ export function NavigationNode({
           position: 'absolute',
         }}
         animate={{
-          scale: isActive ? (compact ? 1.14 : 1.08) : 1,
+          scale: isActive ? 1.16 : 1,
           opacity: isDimmed ? 0.4 : 1,
           x: isActive ? direction.x * pull : 0,
           y: isActive ? direction.y * pull : 0,
@@ -96,14 +96,15 @@ export function NavigationNode({
         onTouchStart={() => onHover(node)}
         transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
       >
-        <motion.img
-          src={nodeArt[node.id]}
-          alt=""
-          draggable={false}
-          className="pointer-events-none h-full w-full select-none object-cover"
-          animate={{ scale: isActive ? 1.1 : 1 }}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-        />
+        <motion.span
+          animate={{ scale: isActive ? 1.08 : 1 }}
+          transition={{ duration: 0.4 }}
+          className={`flex items-center justify-center transition-colors duration-500 ${
+            isActive ? 'text-white' : 'text-royal'
+          }`}
+        >
+          <Icon size={compact ? 19 : 20} strokeWidth={1.5} />
+        </motion.span>
       </motion.button>
 
       <motion.div
