@@ -1070,7 +1070,7 @@ function setCamera(t) {
   const target = get(at);
   camera.position.lerpVectors(get(from), get(to), k);
   if (o.settle) camera.position.z -= Math.max(0, t - start - 2.6) * 0.09;
-  if (tall) camera.position.sub(target).multiplyScalar(o.wide ?? 1.4).add(target);
+  if (tall) camera.position.sub(target).multiplyScalar(o.wide ?? 1.6).add(target);
   // Every hit knocks the camera a little.
   let knock = 0;
   for (const [when, force] of hits) knock += since(t, when, 9) * force;
@@ -1080,7 +1080,7 @@ function setCamera(t) {
   camera.fov = o.fov;
   camera.lookAt(target);
   const x = tall ? 0.5 : (o.x ?? 0.66);
-  const y = tall ? (o.tallY ?? (o.x === 0.5 ? 0.5 : 0.63)) : (o.y ?? 0.5);
+  const y = tall ? (o.tallY ?? (o.x === 0.5 ? 0.5 : 0.67)) : (o.y ?? 0.5);
   camera.setViewOffset(W, H, (0.5 - x) * W, (0.5 - y) * H, W, H);
   camera.updateMatrixWorld();
   aim = camera.position.distanceTo(target);
@@ -1135,7 +1135,7 @@ class Lights extends Pass {
 }
 const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), 0.7, 0.72, 0.42);
 const grade = new ShaderPass({
-  uniforms: { tDiffuse: { value: null }, split: { value: 0 }, flash: { value: 0 }, black: { value: 0 }, time: { value: 0 }, quiet },
+  uniforms: { tDiffuse: { value: null }, split: { value: 0 }, flash: { value: 0 }, black: { value: 0 }, time: { value: 0 }, quiet: { value: 0 } },
   vertexShader: 'varying vec2 v; void main() { v = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
   fragmentShader: `varying vec2 v; uniform sampler2D tDiffuse; uniform float split; uniform float flash; uniform float black; uniform float time; uniform float quiet;
     float noise(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233)) + time) * 43758.5453); }
@@ -1145,7 +1145,7 @@ const grade = new ShaderPass({
       vec2 s = c * (r * 0.014 + split * 0.03);
       vec3 k = vec3(texture2D(tDiffuse, v + s).r, texture2D(tDiffuse, v).g, texture2D(tDiffuse, v - s).b);
       k *= 1.0 - smoothstep(0.1, 0.7, r) * 0.6;
-      k *= 1.0 - quiet * 0.62 * (1.0 - ${tall ? 'smoothstep(0.4, 0.56, 1.0 - v.y)' : 'smoothstep(0.26, 0.46, v.x)'});
+      ${tall ? 'k *= 1.0 - quiet * 0.86 * (1.0 - smoothstep(0.33, 0.52, 1.0 - v.y));' : ''}
       k = mix(k, vec3(0.86, 0.82, 1.0), flash * (1.0 - r));
       k *= 1.0 - black;
       k += (noise(gl_FragCoord.xy) - 0.5) * 0.014;
@@ -1318,6 +1318,8 @@ function draw(t) {
   grade.uniforms.split.value = Math.exp(-into * 11) * (t > S.build ? 0.4 : 0) + since(t, S.boom, 3) * 1.4 + since(t, S.start, 5);
   grade.uniforms.flash.value = since(t, S.start, 7) * 0.5 + since(t, S.globe, 6) * 0.85 + since(t, S.boom, 4.5) * 0.95;
   grade.uniforms.black.value = 1 - ramp(t, 0, 0.3) + ramp(t, DURATION - 0.7, DURATION - 0.05);
+  // Tall frames have no empty side, so the picture itself dims behind the words.
+  grade.uniforms.quiet.value = quiet.value;
   grade.uniforms.time.value = (t * 7.3) % 5;
 
   // The wordmark sits under the letters at the size the real logo gives it.
