@@ -23,12 +23,12 @@ const rise = (delay: number) => ({
 export function Home() {
   const [storyOpen, setStoryOpen] = useState(false);
   const navigate = useNavigate();
-  const { runTransition } = useTransition();
+  const run = useTransition();
 
   // Without a film, the button leads to the page that tells the story.
   const playStory = () => {
     if (STORY_VIDEO_URL) setStoryOpen(true);
-    else runTransition(window.innerWidth / 2, window.innerHeight / 2, () => navigate('/about'));
+    else run(() => navigate('/about'));
   };
 
   // the page fits the screen exactly, so nothing below it is worth scrolling to

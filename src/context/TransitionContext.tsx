@@ -1,115 +1,94 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Curtain, type CurtainPhase } from '../components/Curtain';
+import { useScrollLock } from '../hooks/useScrollLock';
 
-interface TransitionState {
-  active: boolean;
-  x: number;
-  y: number;
-  size: number;
+/** Lengths in milliseconds; the first and last match curtain.css. */
+const COVER = 600;
+const LIFT = 800;
+/** Long enough for the logo to light up. */
+const SHOWN = 400;
+const SHOWN_FIRST = 850;
+/** Nobody waits longer than this for a slow picture. */
+const PATIENCE = 1600;
+
+const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
+const frame = () => new Promise<number>((done) => requestAnimationFrame(done));
+
+/** The pictures a visitor would see first have arrived, and the page is drawn. */
+async function pageReady() {
+  await frame();
+  await frame();
+  const seen = [...document.images].filter((img) => {
+    const { top, bottom, width } = img.getBoundingClientRect();
+    return width > 0 && bottom > 0 && top < innerHeight && !img.closest('.curtain');
+  });
+  await Promise.all(seen.map((img) => img.decode().catch(() => undefined)));
+  // and the phone has caught its breath, so that the curtain lifts smoothly
+  let last = await frame();
+  for (let calm = 0; calm < 4; ) {
+    const now = await frame();
+    calm = now - last < 34 ? calm + 1 : 0;
+    last = now;
+  }
 }
 
-interface TransitionContextValue {
-  runTransition: (x: number, y: number, onCovered: () => void) => void;
-}
+const TransitionContext = createContext<((go: () => void) => void) | null>(null);
 
-const TransitionContext = createContext<TransitionContextValue | null>(null);
-
+/** Gives back a function that changes the page behind the curtain. */
 export function useTransition() {
-  const ctx = useContext(TransitionContext);
-  if (!ctx) throw new Error('useTransition must be used within TransitionProvider');
-  return ctx;
+  const run = useContext(TransitionContext);
+  if (!run) throw new Error('useTransition must be used within TransitionProvider');
+  return run;
 }
-
-const idle: TransitionState = { active: false, x: 0, y: 0, size: 0 };
-
-/**
- * How long to wait for the veil to report that it covers the screen before
- * swapping anyway. The sweep is 0.66s; a frame or two of slack past that is
- * fine, a stalled callback is not — measured navigations on the live site ran
- * to 2.5s because nothing capped this.
- */
-const COVER_TIMEOUT = 900;
 
 export function TransitionProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<TransitionState>(idle);
-  const pending = useRef<(() => void) | null>(null);
-  const fallback = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [phase, setPhase] = useState<CurtainPhase>('load');
+  const busy = useRef(true);
 
-  useEffect(
-    () => () => {
-      if (fallback.current) clearTimeout(fallback.current);
-    },
-    [],
-  );
-
-  const runTransition = useCallback((x: number, y: number, onCovered: () => void) => {
-    if (typeof window === 'undefined') {
-      onCovered();
-      return;
-    }
-    // the circle has to reach the furthest corner from the click point
-    const reach = Math.hypot(
-      Math.max(x, window.innerWidth - x),
-      Math.max(y, window.innerHeight - y),
-    );
-    pending.current = onCovered;
-    setState({ active: true, x, y, size: Math.ceil(reach * 2) + 40 });
-
-    if (fallback.current) clearTimeout(fallback.current);
-    fallback.current = setTimeout(() => runCovered(), COVER_TIMEOUT);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  const lift = useCallback(async () => {
+    setPhase('lift');
+    await wait(LIFT);
+    setPhase('idle');
+    busy.current = false;
   }, []);
 
-  // Normally fired the moment the veil actually covers the screen, so the swap
-  // is never visible. Guarded so the animation callback and the timeout above
-  // cannot both run it.
-  function runCovered() {
-    if (fallback.current) {
-      clearTimeout(fallback.current);
-      fallback.current = null;
-    }
-    if (!pending.current) return;
-    pending.current();
-    pending.current = null;
-    requestAnimationFrame(() => setState((s) => ({ ...s, active: false })));
-  }
+  // The first page: also wait for the two typefaces its title and text use.
+  useEffect(() => {
+    let gone = false;
+    const seen = performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? performance.now();
+    const ready = Promise.all([
+      document.fonts?.load('300 1rem "Cormorant Garamond"'),
+      document.fonts?.load('300 1rem "Jost"'),
+      pageReady(),
+    ]).catch(() => undefined);
+    Promise.all([Promise.race([ready, wait(PATIENCE)]), wait(seen + SHOWN_FIRST - performance.now())]).then(() => {
+      if (!gone) lift();
+    });
+    return () => {
+      gone = true;
+    };
+  }, [lift]);
+
+  const run = useCallback(
+    async (go: () => void) => {
+      if (busy.current) return;
+      busy.current = true;
+      setPhase('cover');
+      await wait(COVER + 30);
+      setPhase('hold');
+      go();
+      await Promise.all([Promise.race([pageReady(), wait(PATIENCE)]), wait(SHOWN)]);
+      lift();
+    },
+    [lift],
+  );
+
+  useScrollLock(phase !== 'idle' && phase !== 'lift');
 
   return (
-    <TransitionContext.Provider value={{ runTransition }}>
+    <TransitionContext.Provider value={run}>
       {children}
-      <AnimatePresence>
-        {state.active && (
-          <motion.div
-            key="veil"
-            aria-hidden="true"
-            className="pointer-events-none fixed z-[900] rounded-full"
-            style={{
-              left: state.x,
-              top: state.y,
-              width: state.size,
-              height: state.size,
-              marginLeft: -state.size / 2,
-              marginTop: -state.size / 2,
-              willChange: 'transform, opacity',
-              background:
-                'radial-gradient(circle at 50% 45%, #6E35C5 0%, #3B4BAE 48%, #111936 100%)',
-            }}
-            initial={{ scale: 0, opacity: 1 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0.62, ease: [0.33, 1, 0.68, 1] } }}
-            transition={{ duration: 0.66, ease: [0.76, 0, 0.24, 1] }}
-            onAnimationComplete={() => runCovered()}
-          />
-        )}
-      </AnimatePresence>
+      <Curtain phase={phase} />
     </TransitionContext.Provider>
   );
 }

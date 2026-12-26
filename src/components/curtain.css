@@ -1,0 +1,146 @@
+/* Only transform and opacity move here, so it stays smooth while the next page
+   is being built behind it. */
+.curtain {
+  --beyond: calc(100% + 11vh);
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  will-change: transform;
+}
+
+/* The horizon: a shallow arc of light above, and one below. */
+.curtain::before,
+.curtain::after {
+  content: '';
+  position: absolute;
+  left: -12vw;
+  right: -12vw;
+  height: 18vh;
+  border: solid transparent;
+  border-radius: 50%;
+  background: #08051e;
+}
+
+.curtain::before {
+  top: -8vh;
+  border-top: 2px solid #b08bff;
+  box-shadow: 0 -4px 28px rgba(142, 92, 255, 0.75);
+}
+
+.curtain::after {
+  bottom: -8vh;
+  border-bottom: 2px solid #86a8ff;
+  box-shadow: 0 4px 28px rgba(92, 116, 255, 0.75);
+}
+
+/* Hides the inner half of both arcs. */
+.curtain-sky {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(60% 40% at 50% 50%, #1a1150, transparent) #08051e;
+}
+
+.curtain[data-phase='idle'] {
+  visibility: hidden;
+  transform: translateY(var(--beyond));
+}
+
+.curtain[data-phase='cover'] {
+  animation: curtain-cover 0.6s cubic-bezier(0.65, 0, 0.2, 1) both;
+}
+
+.curtain[data-phase='lift'] {
+  pointer-events: none;
+  animation: curtain-lift 0.8s cubic-bezier(0.65, 0, 0.2, 1) both;
+}
+
+/* If the script never arrives, the page is still there to be read. */
+.curtain[data-phase='load'] {
+  animation: curtain-lift 0.8s 9s cubic-bezier(0.65, 0, 0.2, 1) forwards;
+}
+
+.curtain-logo {
+  position: relative;
+  z-index: 2;
+  width: clamp(10.5rem, 14vw, 13.5rem);
+}
+
+.curtain-logo img {
+  display: block;
+  width: 100%;
+  filter: brightness(0) invert(1);
+}
+
+.curtain-dim {
+  opacity: 0.16;
+}
+
+/* The light crosses the logo: a window slides in while its picture stays put. */
+.curtain-light {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  animation: curtain-window var(--lit, 0.75s) var(--since, 0.2s) cubic-bezier(0.45, 0, 0.25, 1) both;
+}
+
+.curtain-light img {
+  animation: curtain-picture var(--lit, 0.75s) var(--since, 0.2s) cubic-bezier(0.45, 0, 0.25, 1) both;
+}
+
+.curtain-line {
+  position: absolute;
+  top: calc(100% + 1.6rem);
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #b08bff 30%, #86a8ff 70%, transparent);
+  box-shadow: 0 0 14px rgba(142, 110, 255, 0.9);
+  animation:
+    curtain-draw var(--lit, 0.75s) var(--since, 0.2s) cubic-bezier(0.45, 0, 0.25, 1) both,
+    curtain-wait 1.6s 1.2s ease-in-out infinite alternate;
+}
+
+/* The logo hangs back a little as the curtain leaves. */
+.curtain[data-phase='lift'] .curtain-logo {
+  animation: curtain-leave 0.5s ease-in both;
+}
+
+@keyframes curtain-cover {
+  from { transform: translateY(var(--beyond)); }
+}
+@keyframes curtain-lift {
+  to { transform: translateY(calc(var(--beyond) * -1)); visibility: hidden; }
+}
+@keyframes curtain-window {
+  from { transform: translateX(-100%); }
+}
+@keyframes curtain-picture {
+  from { transform: translateX(100%); }
+}
+@keyframes curtain-draw {
+  from { transform: scaleX(0); }
+}
+@keyframes curtain-wait {
+  to { opacity: 0.35; }
+}
+@keyframes curtain-leave {
+  to { opacity: 0; transform: translateY(16vh); }
+}
+@keyframes curtain-fade {
+  from { opacity: 0; }
+}
+@keyframes curtain-clear {
+  to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .curtain[data-phase='cover'] { animation-name: curtain-fade; }
+  .curtain[data-phase='lift'] { animation-name: curtain-clear; }
+  .curtain[data-phase='lift'] .curtain-logo,
+  .curtain-light,
+  .curtain-light img,
+  .curtain-line { animation: none; }
+}

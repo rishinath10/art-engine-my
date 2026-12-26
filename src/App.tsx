@@ -4,7 +4,6 @@ import { AnimatePresence } from 'framer-motion';
 import { CustomCursor } from './components/CustomCursor';
 import { SiteDock } from './components/SiteDock';
 import { TransitionProvider } from './context/TransitionContext';
-import { Preloader } from './components/Preloader';
 import { appRoutes } from './routes';
 import { useDocumentMeta } from './hooks/useDocumentMeta';
 
@@ -14,7 +13,7 @@ function App() {
 
   useDocumentMeta();
 
-  // the veil covers the screen while this happens
+  // the curtain covers the screen while this happens
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [location.pathname]);
@@ -22,7 +21,6 @@ function App() {
   return (
     <TransitionProvider>
       <div className="cursor-enabled relative">
-        <Preloader night={isHub} />
         <CustomCursor />
         {!isHub && (
           <>
@@ -32,8 +30,7 @@ function App() {
             <SiteDock />
           </>
         )}
-        {/* wait: the outgoing page leaves before the next arrives, so two
-            full-page backgrounds are never composited at once */}
+        {/* initial: the first page is already drawn, so nothing on it fades in */}
         <AnimatePresence mode="wait" initial={false}>
           <Routes location={location} key={location.pathname}>
             {appRoutes.map((route) => (

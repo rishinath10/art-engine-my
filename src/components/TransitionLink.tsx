@@ -1,21 +1,24 @@
 import type { MouseEvent } from 'react';
-import { Link, useNavigate, type LinkProps } from 'react-router-dom';
+import { Link, useHref, useLocation, useNavigate, type LinkProps } from 'react-router-dom';
 import { useTransition } from '../context/TransitionContext';
 
 /**
- * A Link that plays the circular expansion before changing route, so every
- * navigation in the site feels like the hub's, not a page swap.
+ * A Link that changes the page behind the curtain.
  */
 export function TransitionLink({ to, onClick, children, ...rest }: LinkProps) {
   const navigate = useNavigate();
-  const { runTransition } = useTransition();
+  const run = useTransition();
+  const here = useHref(useLocation().pathname);
+  const there = useHref(to);
 
   const handleClick = (e: MouseEvent<HTMLAnchorElement>) => {
     onClick?.(e);
     // let the browser handle modified clicks (new tab, etc.)
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    // no curtain for a link to the page we are on
+    if (there.replace(/\/$/, '') === here.replace(/\/$/, '')) return;
     e.preventDefault();
-    runTransition(e.clientX, e.clientY, () => navigate(to));
+    run(() => navigate(to));
   };
 
   return (
