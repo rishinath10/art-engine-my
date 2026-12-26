@@ -733,6 +733,114 @@ const dust = (() => {
   return material.uniforms;
 })();
 
+/** The full circle of light that ends up round the logo. */
+const halo = trails(
+  Array.from({ length: 26 }, (_, i) => {
+    const at = 3.95 + rnd(0, 0.62);
+    return {
+      points: circle(at, 160).map((p) => p.setZ(rnd(-0.02, 0.02) - 0.3)),
+      closed: true,
+      r: rnd(0.007, 0.017),
+      start: rnd(-9, 0),
+      over: rnd(3, 7),
+      tail: rnd(0.16, 0.5),
+      loop: 1,
+      color: mixed(i / 25),
+      gain: rnd(0.6, 1.5),
+    };
+  }),
+);
+
+// ---------------------------------------------------------------- Kuala Lumpur
+
+/**
+ * The city in thin lines of light, a watermark behind the logo. Buildings are
+ * drawn from half widths and heights, as parts of their full height.
+ */
+const skyline = (() => {
+  const list = [];
+  const ground = tall ? -9.3 : -5;
+  const z = -1.6;
+  const line = (x, h, points, over = {}) =>
+    list.push({
+      points: points.map(([px, py]) => v3(x + px * h, ground + py * h, z)),
+      r: 0.011,
+      start: S.boom + 0.55 + Math.abs(x) * 0.05 + rnd(0, 0.35),
+      over: 1.5,
+      tail: 0.45,
+      stay: 0.5,
+      color: mixed(clamp(x / (tall ? 9 : 16) + 0.5)),
+      ...over,
+    });
+  /** Both sides of a building from its steps: [half width, height]. */
+  const outlineOf = (x, h, steps, over) => {
+    const right = steps.map(([w, y]) => [w, y]);
+    line(x, h, [...right.map(([w, y]) => [-w, y]), ...right.reverse()], over);
+  };
+  const floors = (x, h, levels) => {
+    for (const [w, y] of levels) line(x, h, [[-w, y], [w, y]], { r: 0.007, stay: 0.2, gain: 0.8 });
+  };
+
+  // The Petronas Towers, with the bridge between them.
+  const twins = (x, h) => {
+    const apart = 0.155;
+    for (const side of [-1, 1]) {
+      const at = x + side * apart * h;
+      outlineOf(at, h, [[0.084, 0], [0.084, 0.56], [0.074, 0.57], [0.074, 0.68], [0.061, 0.69], [0.061, 0.76], [0.045, 0.77], [0.045, 0.82], [0.026, 0.83], [0.02, 0.87], [0.007, 0.885], [0.004, 1]]);
+      floors(at, h, [0.08, 0.16, 0.24, 0.32, 0.4, 0.48, 0.56].map((y) => [0.084, y]).concat([[0.074, 0.625], [0.074, 0.68], [0.061, 0.725], [0.061, 0.76], [0.045, 0.795], [0.026, 0.83]]));
+      line(at, h, [[-0.03, 0], [-0.03, 0.56]], { r: 0.006, stay: 0.16 });
+      line(at, h, [[0.03, 0], [0.03, 0.56]], { r: 0.006, stay: 0.16 });
+      // the shorter round annex on the outer side
+      line(at, h, [[side * 0.084, 0.36], [side * 0.135, 0.36], [side * 0.135, 0]]);
+    }
+    const inner = apart - 0.084;
+    line(x, h, [[-inner, 0.385], [inner, 0.385]]);
+    line(x, h, [[-inner, 0.405], [inner, 0.405]]);
+    line(x, h, [[-inner, 0.27], [0, 0.385], [inner, 0.27]]);
+  };
+  // KL Tower: a slim stem, a round head and a mast.
+  const klTower = (x, h) => {
+    outlineOf(x, h, [[0.05, 0], [0.024, 0.05], [0.017, 0.6], [0.03, 0.625], [0.075, 0.665], [0.082, 0.69], [0.074, 0.715], [0.05, 0.735], [0.034, 0.76], [0.012, 0.775], [0.009, 0.88], [0.004, 0.89], [0.003, 1]]);
+    floors(x, h, [[0.075, 0.665], [0.082, 0.69], [0.074, 0.715]]);
+  };
+  // Merdeka 118: folded glass, and a spire off to one side.
+  const merdeka = (x, h) => {
+    line(x, h, [[-0.13, 0], [-0.118, 0.3], [-0.1, 0.55], [-0.085, 0.7], [-0.03, 0.765], [0.022, 0.8], [0.036, 1], [0.05, 0.79], [0.082, 0.72], [0.1, 0.5], [0.118, 0.25], [0.13, 0]]);
+    for (const fold of [
+      [[-0.05, 0], [-0.118, 0.3], [-0.02, 0.5], [-0.085, 0.7], [0.022, 0.8]],
+      [[-0.05, 0], [0.04, 0.27], [-0.02, 0.5], [0.05, 0.79]],
+      [[0.07, 0], [0.04, 0.27], [0.1, 0.5], [0.05, 0.79]],
+    ]) line(x, h, fold, { r: 0.007, stay: 0.22 });
+  };
+  // The Exchange 106: a plain tower with a lit crown.
+  const exchange = (x, h) => {
+    outlineOf(x, h, [[0.085, 0], [0.085, 0.88], [0.07, 0.9], [0.07, 1]]);
+    floors(x, h, [[0.085, 0.88], [0.07, 0.94]]);
+    line(x, h, [[0, 0], [0, 0.88]], { r: 0.006, stay: 0.16 });
+  };
+
+  if (tall) {
+    twins(-2.75, 6.8);
+    klTower(0.35, 4.4);
+    exchange(1.75, 3.7);
+    merdeka(3.6, 7.4);
+  } else {
+    twins(-6.6, 6.8);
+    klTower(5.45, 5.4);
+    merdeka(7.2, 8);
+  }
+  // The rest of the city: low roofs from edge to edge.
+  const roofs = [];
+  for (let x = tall ? -5.4 : -9; x < (tall ? 5.4 : 9); ) {
+    const w = rnd(0.22, 0.6);
+    const h = (tall ? 1.2 : 0.85) + rnd(0.25, 1) * (tall ? 1.15 : lerp(0.4, 1.5, clamp((Math.abs(x) - 3) / 2)));
+    roofs.push([x, h], [x + w, h]);
+    x += w;
+  }
+  line(0, 1, roofs, { start: S.boom + 0.5, over: 2, tail: 0.3, stay: 0.26, r: 0.009 });
+  return trails(list);
+})();
+
 // ---------------------------------------------------------------- the globe
 
 const GLOBE = 2.15;
@@ -908,6 +1016,9 @@ function pillow() {
 }
 
 const logo = new THREE.Group();
+/** Lifts the letters so that they and the name below them are centred as one. */
+const LOGO_LIFT = 0.38;
+logo.position.y = LOGO_LIFT;
 scene.add(logo);
 const LOGO_WIDTH = 4.4;
 const logoGlass = glass('#8a6cf4', { vertexColors: true, normalMap: pillow(), thickness: 0.8, dispersion: 5, envMapIntensity: 1.5 });
@@ -1005,7 +1116,7 @@ figures.forEach(([from, to, value, label], i) => {
   const places = i === 3 ? `<p class="places">${split('Malaysia, Singapore, Indonesia,')}<br>${split('Sri Lanka, India, Qatar')}</p>` : '';
   cue(S.globe + BAR * from + (i ? 0.04 : 0.45), S.globe + BAR * to - 0.26, `<b class="w">${value}</b><p>${split(label)}</p>${places}`, 'figure', 0.07);
 });
-cue(S.boom + BAR * 1.15, 999, `<h2>${split('Different ideas,')}${tall ? '<br>' : ' '}<i>${split('brighter tomorrows.')}</i></h2><p>${split('artenginemy.com')}</p>`, 'end', 0.2);
+cue(S.boom + BAR * 1.15, 999, `<h2>${split('Different ideas,')} <i>${split('brighter tomorrows.')}</i></h2><p>${split('artenginemy.com')}</p>`, 'end', 0.2);
 
 function setWords(t) {
   quiet.value = 0;
@@ -1055,7 +1166,7 @@ const shots = [
   [S.globe + BAR * 2.25, [-4.4, 2.9, 6.6], [-3.6, 3.4, 6.9], [0, 0.4, 0.8], { fov: 36, x: 0.76, roll: 7, blur: 0.7, wide: 1.5 }],
   [S.globe + BAR * 3.25, [1.6, 2.6, 12.4], [-0.6, 2.2, 13.4], [0, 0, 0], { fov: 35, x: 0.73, blur: 0.3, wide: 1.55 }],
   [S.fall, [-0.6, 1.8, 12], [0, 0.2, 8.4], [0, 0, 0], { fov: 35, x: 0.5, y: 0.45, wide: 1.4 }],
-  [S.boom, [0.9, -0.5, 7.4], [0, 0, 11.4], [0, 0, 0], { fov: 30, x: 0.5, y: 0.385, tallY: 0.42, wide: 2.5, settle: true }],
+  [S.boom, [0.9, -0.5, 9], [0, 0, 17], [0, 0, 0], { fov: 30, x: 0.5, wide: 1.95, settle: true }],
 ];
 let aim = 10;
 function setCamera(t) {
@@ -1240,17 +1351,14 @@ function draw(t) {
   engine.rotation.y = opened * 14 * RAD;
   engine.scale.setScalar(Math.max(TINY, 1 - fallen));
   engine.visible = t >= S.gear && fallen < 0.98;
-  if (t < S.boom) {
-    orbits.rotation.copy(engine.rotation);
-    orbits.scale.setScalar(Math.max(TINY, 1 - fallen));
-    orbits.set(t, running * (1 - fallen) * lerp(0.62, 0.9, opened) + woken);
-  } else {
-    // At the end they circle the logo, wide enough to stay off its name.
-    const settled = ease(t, S.boom + 0.6, S.boom + 2.6);
-    orbits.rotation.set(-0.12, 0.2, 0);
-    orbits.scale.setScalar(lerp(2, tall ? 1.2 : 1.1, out(ramp(t, S.boom + 0.4, S.boom + 3.4))));
-    orbits.set(t, settled * 0.75);
-  }
+  orbits.rotation.copy(engine.rotation);
+  orbits.scale.setScalar(Math.max(TINY, 1 - fallen));
+  orbits.set(t, t < S.boom ? running * (1 - fallen) * lerp(0.62, 0.9, opened) + woken : 0);
+  halo.scale.setScalar(lerp(1.9, 1, out(ramp(t, S.boom + 0.4, S.boom + 3))));
+  halo.set(t, ease(t, S.boom + 0.6, S.boom + 2.4) * 0.8);
+
+  // The city glows for a few seconds, then stays as a watermark behind the words.
+  skyline.set(t, t < S.boom ? 0 : lerp(1, tall ? 0.24 : 0.36, ease(t, S.boom + 3.2, S.boom + 4.6)));
 
   // The idea travels, then sits at the heart of everything.
   const u = travelled(t);
@@ -1302,6 +1410,10 @@ function draw(t) {
   haze[1].material.opacity = 0.04 + 0.17 * running + woken * 0.3 + boom * 0.4 + 0.08 * ramp(t, S.plan, S.build);
   if (t > S.boom - BAR * 0.5 && t < S.boom) for (const h of haze) h.material.opacity = 0;
 
+  // For the logo the glows move in behind their own letters: purple left, blue right.
+  haze[0].position.set(...(t < S.boom ? [3.4, 1.6] : [-2.4, 0]), -6);
+  haze[1].position.set(...(t < S.boom ? [-4.4, -2.4] : [2.4, 0]), -6);
+
   // Light draws the letters, then the glass fills them.
   logo.visible = t >= S.boom;
   const born = out(ramp(t, S.boom + 0.75, S.boom + 2.1));
@@ -1327,8 +1439,8 @@ function draw(t) {
   const shown = out(ramp(t, S.boom + BAR * 0.75, S.boom + BAR * 1.35));
   mark.style.opacity = shown;
   if (shown > 0) {
-    const l = v3(-LOGO_WIDTH / 2, 0, 0).project(camera);
-    const r = v3(LOGO_WIDTH / 2, 0, 0).project(camera);
+    const l = v3(-LOGO_WIDTH / 2, LOGO_LIFT, 0).project(camera);
+    const r = v3(LOGO_WIDTH / 2, LOGO_LIFT, 0).project(camera);
     const k = (((r.x - l.x) / 2) * W) / 473;
     Object.assign(mark.style, {
       width: `${736 * k}px`,

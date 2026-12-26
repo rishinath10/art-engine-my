@@ -16,9 +16,9 @@ body { background: #020208; overflow: hidden; }
 .figure p { margin-top: calc(1.5 * var(--u)); font-size: calc(4.4 * var(--u)); }
 .figure p.places { margin-top: calc(3 * var(--u)); font-size: calc(3.4 * var(--u)); color: #c9a8ff; }
 #wordmark { position: absolute; background: url('../src/assets/brand/ae-logo.png') bottom / 100% auto no-repeat; opacity: 0; }
-.end { left: 0; right: 0; width: auto; text-align: center; justify-content: flex-start; padding-top: calc(78 * var(--u)); }
-.end h2 { font-size: calc(6 * var(--u)); }
-.end p { margin-top: calc(1.6 * var(--u)); font-size: calc(3.5 * var(--u)); }
+.end { left: 0; right: 0; width: auto; text-align: center; justify-content: flex-start; padding-top: calc(74.5 * var(--u)); }
+.end h2 { font-size: calc(4.7 * var(--u)); }
+.end p { margin-top: calc(1.1 * var(--u)); font-size: calc(2.8 * var(--u)); }
 
 /* Tall, for phones: words above the picture, clear of the apps' own buttons. */
 .tall { --u: 1vw !important; }
@@ -29,6 +29,6 @@ body { background: #020208; overflow: hidden; }
 .tall .figure b { font-size: calc(33 * var(--u)); }
 .tall .figure p { font-size: calc(6 * var(--u)); }
 .tall .figure p.places { font-size: calc(4 * var(--u)); }
-.tall .end { left: 0; width: auto; padding-top: calc(108 * var(--u)); }
-.tall .end h2 { font-size: calc(9 * var(--u)); }
+.tall .end { left: 0; width: auto; padding-top: calc(139 * var(--u)); }
+.tall .end h2 { font-size: calc(6.2 * var(--u)); }
 .tall .end p { font-size: calc(4.6 * var(--u)); }

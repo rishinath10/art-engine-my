@@ -48,8 +48,8 @@ export function Home() {
       transition={{ duration: 1.1, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
       className="flex flex-col items-center lg:items-start"
     >
-      <span className="mt-8 block h-px w-12 bg-navy/20 [@media(max-height:760px)]:mt-5 lg:mt-9" />
-      <p className="mt-5 max-w-[19rem] text-center font-sans text-[13px] font-light leading-[1.75] tracking-wide text-muted [@media(max-height:760px)]:mt-3 [@media(max-height:760px)]:text-[12px] lg:mt-6 lg:text-left">
+      <span className="mt-8 block h-px w-12 bg-navy/20 [@media(max-height:760px)]:mt-5 [@media(max-height:480px)]:hidden lg:mt-9" />
+      <p className="mt-5 [@media(max-height:480px)]:hidden max-w-[19rem] text-center font-sans text-[13px] font-light leading-[1.75] tracking-wide text-muted [@media(max-height:760px)]:mt-3 [@media(max-height:760px)]:text-[12px] lg:mt-6 lg:text-left">
         We blend creativity, technology and strategy to build digital experiences that drive real
         impact.
       </p>
@@ -145,7 +145,7 @@ export function Home() {
             <span className="hidden sm:inline">Kuala Lumpur, Malaysia</span>
             <span className="hidden xl:inline text-muted/50">— 3.1390° N, 101.6869° E</span>
           </div>
-          <div className="hidden items-center gap-3 md:flex">
+          <div className="hidden items-center gap-3 md:flex [@media(max-height:480px)]:hidden">
             <span className="h-px w-8 bg-navy/15" />
             <span className="flex items-baseline gap-1 tabular-nums">
               <AnimatePresence mode="popLayout">
