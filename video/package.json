@@ -1,0 +1,13 @@
+{
+  "name": "art-engine-film",
+  "private": true,
+  "type": "module",
+  "description": "The Art Engine explainer film, drawn in three.js and saved as a video file.",
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "scripts": {
+    "preview": "npx --prefix .. vite --config vite.config.js",
+    "render": "node render.mjs"
+  }
+}
