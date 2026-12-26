@@ -1,7 +1,7 @@
 """Writes the film's soundtrack from scratch: python3 music.py out.wav
 
-Everything is made here from simple waves, so there is no licence to clear.
-The times match timing.js: 100 beats a minute, 23 bars.
+A trailer score made entirely from simple waves, so there is no licence to clear.
+The times match timing.js: 100 beats a minute, 24.5 bars.
 """
 import sys
 import wave
@@ -11,211 +11,297 @@ import numpy as np
 SR = 48000
 BAR = 2.4
 BEAT = BAR / 4
-TOTAL = 23 * BAR
+TOTAL = 24.5 * BAR
 N = int(TOTAL * SR)
 rng = np.random.default_rng(4)
-dry = np.zeros((N + SR * 8, 2))
-wet = np.zeros_like(dry)
+# Hits stay on top; everything in `bed` ducks out of their way.
+hits, bed, wet = (np.zeros((N + SR * 9, 2)) for _ in range(3))
+
+GEAR, PLAN, BUILD, START, SERVICES, GLOBE, FALL, BOOM = (BAR * b for b in (2, 3.5, 5, 8, 9, 15, 19.5, 20.5))
 
 
 def hz(note):
     return 440 * 2 ** ((note - 69) / 12)
 
 
-def put(sound, at, gain=1.0, pan=0.0, send=0.35):
-    i = int(at * SR)
-    if i < 0 or i >= len(dry):
-        return
-    sound = sound[: len(dry) - i]
-    side = np.array([np.cos((pan + 1) * np.pi / 4), np.sin((pan + 1) * np.pi / 4)])
-    out = sound[:, None] * side * gain
-    dry[i : i + len(sound)] += out
-    wet[i : i + len(sound)] += out * send
-
-
 def span(seconds):
     return np.arange(int(seconds * SR)) / SR
 
 
-def soften(x, cutoff):
-    """A gentle low-pass, done in one go on the whole sound."""
+def band(x, low=None, high=None, order=2):
+    """Keeps the part of a sound between two pitches, with gentle edges."""
     f = np.fft.rfftfreq(len(x), 1 / SR)
-    return np.fft.irfft(np.fft.rfft(x) / np.sqrt(1 + (f / cutoff) ** 4), len(x))
+    shape = np.ones_like(f)
+    if high:
+        shape /= np.sqrt(1 + (f / high) ** (2 * order))
+    if low:
+        shape /= np.sqrt(1 + (low / np.maximum(f, 1e-3)) ** (2 * order))
+    return np.fft.irfft(np.fft.rfft(x) * shape, len(x))
 
 
-def pad(notes, length, bright=900):
-    t = span(length + 1.6)
-    x = np.zeros_like(t)
-    for n in notes:
-        for cents in (-7, 0, 6):
-            f = hz(n + cents / 100)
-            phase = rng.uniform(0, 6.28)
-            for k in range(1, 7):
-                x += np.sin(2 * np.pi * f * k * t + phase * k) / k**1.5
-    x = soften(x, bright)
-    env = np.clip(t / 0.9, 0, 1) * np.clip((length + 1.6 - t) / 1.6, 0, 1)
-    return x * env**1.4 / (len(notes) * 3)
+def put(sound, at, gain=1.0, pan=0.0, send=0.3, to=None):
+    to = bed if to is None else to
+    i = int(at * SR)
+    if i < 0:
+        sound, i = sound[-i:], 0
+    sound = sound[: len(to) - i]
+    if sound.ndim == 1:
+        sound = sound[:, None] * [np.cos((pan + 1) * np.pi / 4), np.sin((pan + 1) * np.pi / 4)]
+    to[i : i + len(sound)] += sound * gain
+    wet[i : i + len(sound)] += sound * gain * send
 
 
-def pluck(note, length=1.4, bright=1.0):
+def noise(seconds):
+    return rng.normal(0, 1, int(seconds * SR))
+
+
+def rise(t, power=2.0):
+    return (t / t[-1]) ** power
+
+
+# ---------------------------------------------------------------- instruments
+
+
+def boom(size=1.0, length=3.2):
+    """A deep drum that falls in pitch, with a crack on top."""
+    t = span(length)
+    pitch = 33 + 90 * np.exp(-t * 16) + 40 * np.exp(-t * 70)
+    body = np.sin(2 * np.pi * np.cumsum(pitch) / SR) * np.exp(-t * (2.2 / size))
+    skin = band(noise(length), 60, 420) * np.exp(-t * 13)
+    crack = band(noise(length), 900, 6000) * np.exp(-t * 46)
+    return np.tanh((body * 1.5 + skin * 0.5 + crack * 0.35) * 1.6)
+
+
+def taiko(note=43, length=0.9):
+    t = span(length)
+    pitch = hz(note) * (1 + 0.9 * np.exp(-t * 34))
+    return np.tanh((np.sin(2 * np.pi * np.cumsum(pitch) / SR) * np.exp(-t * 7) + band(noise(length), 200, 2400) * np.exp(-t * 40) * 0.5) * 1.8)
+
+
+def braam(notes, length, bright=1500):
+    """The big brass-like chord of film trailers."""
+    t = span(length)
+    out = np.zeros((len(t), 2))
+    for note in notes:
+        for side in (0, 1):
+            for cents in (-11, -4, 5, 12):
+                f = hz(note + (cents + side * 3) / 100)
+                out[:, side] += 2 * ((t * f + rng.random()) % 1) - 1
+    out /= len(notes) * 3
+    shape = np.minimum(t / 0.05, 1) * np.exp(-t * 2.2 / length) * np.clip((length - t) / 0.4, 0, 1)
+    for side in (0, 1):
+        dark = band(out[:, side], 28, 260)
+        light = band(out[:, side], 60, bright)
+        out[:, side] = np.tanh((dark * 1.2 + light * np.exp(-t * 1.5)[: len(t)]) * 1.7) * shape
+    return out
+
+
+def strings(notes, length, attack=1.2, release=1.2, bright=1800):
+    t = span(length)
+    out = np.zeros((len(t), 2))
+    for note in notes:
+        for side in (0, 1):
+            for _ in range(4):
+                drift = 1 + 0.0035 * np.sin(2 * np.pi * rng.uniform(0.15, 5) * t + rng.uniform(0, 6)) * 0.6
+                f = hz(note + rng.uniform(-0.09, 0.09)) * drift
+                out[:, side] += 2 * ((np.cumsum(f) / SR + rng.random()) % 1) - 1
+    env = np.clip(t / attack, 0, 1) ** 1.5 * np.clip((length - t) / release, 0, 1)
+    return np.stack([band(out[:, s], 90, bright) for s in (0, 1)], 1) * env[:, None] / (len(notes) * 4)
+
+
+def pluck(note, bright, length=0.42):
+    """One tick of the running pulse."""
     t = span(length)
     f = hz(note)
-    x = sum(np.sin(2 * np.pi * f * k * t) * np.exp(-t * (3.2 + 2.6 * k)) / k ** (2.1 - 0.7 * bright) for k in range(1, 7))
-    return x * np.clip(t / 0.003, 0, 1)
+    out = np.zeros_like(t)
+    for k in range(1, 24):
+        out += np.sin(2 * np.pi * f * k * t) / k * np.exp(-t * (6 + k * 26 / bright))
+    return out * np.minimum(t / 0.002, 1) * np.clip((length - t) / 0.05, 0, 1)
 
 
-def piano(note, length=3.2):
+def bell(note, length=4.0):
     t = span(length)
-    f = hz(note)
-    x = sum(
-        np.sin(2 * np.pi * f * k * np.sqrt(1 + 0.0004 * k * k) * t) * np.exp(-t * (1.1 + 0.75 * k)) / k**1.55
-        for k in range(1, 9)
-    )
-    return soften(x * np.clip(t / 0.006, 0, 1) * np.clip((length - t) / 0.3, 0, 1), 2600)
+    return sum(np.sin(2 * np.pi * hz(note) * r * t) * a * np.exp(-t * d) for r, a, d in ((1, 1, 1.1), (2.01, 0.4, 2), (3.98, 0.2, 4), (6.7, 0.07, 8)))
 
 
-def glass(note, length=2.4):
-    """A struck wine glass: tones that do not quite belong together."""
+def clank(pitch=1.0, length=1.3):
+    """Heavy glass and metal meeting."""
     t = span(length)
-    f = hz(note)
-    x = sum(a * np.sin(2 * np.pi * f * r * t) * np.exp(-t * d) for r, a, d in ((1, 1, 2.2), (2.76, 0.5, 4), (5.4, 0.28, 7), (8.9, 0.12, 12)))
-    return x * np.clip(t / 0.002, 0, 1)
+    out = sum(np.sin(2 * np.pi * f * pitch * t + p) * np.exp(-t * d) for f, p, d in ((317, 0, 9), (741, 1, 11), (1213, 2, 13), (1987, 3, 17), (3271, 4, 23), (4873, 5, 30)))
+    return out / 4 + band(noise(length), 1800, 9000) * np.exp(-t * 55) * 0.7
 
 
-def tick():
-    """Two well-cut parts seating against each other."""
-    t = span(0.16)
-    x = np.sin(2 * np.pi * 1850 * t) * np.exp(-t * 70) + 0.6 * np.sin(2 * np.pi * 420 * t) * np.exp(-t * 45)
-    return x + rng.normal(0, 0.35, len(t)) * np.exp(-t * 190)
-
-
-def kick():
-    t = span(0.42)
-    f = 46 + 74 * np.exp(-t * 30)
-    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 9)
-
-
-def shaker():
-    t = span(0.09)
-    x = rng.normal(0, 1, len(t))
-    return (x - soften(x, 5200)) * np.exp(-t * 55)
-
-
-def bass(note, length):
+def sweep(length, low, high, power=2.2):
+    """Air rushing past, opening from dark to bright."""
     t = span(length)
-    f = hz(note)
-    x = np.sin(2 * np.pi * f * t) + 0.35 * np.sin(4 * np.pi * f * t) + 0.1 * np.sin(6 * np.pi * f * t)
-    return x * np.clip(t / 0.012, 0, 1) * np.clip((length - t) / 0.06, 0, 1) * np.exp(-t * 0.8)
+    layers = np.geomspace(low, high, 7)
+    out = np.zeros((len(t), 2))
+    k = rise(t, 1.3) * 6
+    for i, centre in enumerate(layers):
+        near = np.exp(-((k - i) ** 2) / 1.2)[:, None]
+        out += np.stack([band(noise(length)[: len(t)], centre * 0.7, centre * 1.5) for _ in (0, 1)], 1) * near * 1.6
+    return out * (rise(t, power) * np.clip((length - t) / 0.02, 0, 1))[:, None]
 
 
-def air(length, up=True):
-    """A rush of air that opens up, for the moves between scenes."""
+def swoosh(length=0.7):
     t = span(length)
-    k = t / length
-    x = rng.normal(0, 1, len(t))
-    low, high = soften(x, 500), soften(x, 4200)
-    mix = low * (1 - k) + (high - low) * k if up else high * (1 - k) ** 2 + low * k
-    env = k**2.6 * np.clip((1 - k) / 0.04, 0, 1) if up else np.exp(-k * 5)
-    return mix * env
+    k = np.sin(np.pi * np.clip(t / length, 0, 1)) ** 3
+    return np.stack([band(noise(length), 500, 5200), band(noise(length), 500, 5200)], 1) * (k * np.array([1 - t / length, t / length]))[:, :].T
 
 
-D, Bm, G, A, Em = (50, 57, 62, 66, 69), (47, 54, 62, 66, 69), (43, 55, 59, 62, 66), (45, 57, 61, 64, 69), (52, 59, 62, 66, 67)
-chords = [D, D, Bm, G,  # an idea
-          D, Bm, G, A,  # it is built
-          D, Bm, G, A, Bm, G,  # six services
-          D, Em, Bm, G, A,  # the world
-          D, D, D, D]  # home
+def riser(length, low, high):
+    """A tone that climbs and tightens."""
+    t = span(length)
+    k = rise(t, 1.6)
+    f = hz(low) * (hz(high) / hz(low)) ** k
+    phase = np.cumsum(f) / SR
+    tone = sum(2 * ((phase * d + rng.random()) % 1) - 1 for d in (0.995, 1.0, 1.006, 2.003)) / 4
+    trem = 0.6 + 0.4 * np.sin(2 * np.pi * np.cumsum(4 + 16 * k) / SR)
+    return band(tone, 200, 3200) * k**1.5 * trem * np.clip((length - t) / 0.015, 0, 1)
 
-for bar, chord in enumerate(chords):
+
+# ---------------------------------------------------------------- the score
+
+ducks = []
+
+
+def strike(at, gain, size=1.0, length=3.2, send=0.35):
+    put(boom(size, length), at, gain, 0, send, hits)
+    ducks.append((at, min(1, gain)))
+
+
+# One light in the dark: a low note, a heartbeat, a few far bells.
+put(strings((26, 38), GEAR + 3.5, 2.2, 3, 320), 0, 1.0, send=0.4)
+strike(0.32, 0.42, 1.2)
+for i, (at, n) in enumerate(((0.32, 86), (1.7, 81), (2.9, 89), (3.8, 88))):
+    put(bell(n), at, 0.085, (i % 2 - 0.5) * 0.9, 1.2)
+for bar in np.arange(0.5, 5, 0.5):
+    for late, g in ((0, 0.3), (0.2, 0.19)):
+        put(taiko(33, 0.7), bar * BAR + late, g * (0.6 + bar * 0.11), 0, 0.3)
+
+# It passes over sleeping glass.
+put(sweep(1.1, 120, 1600), GEAR - 1.1, 0.16, send=0.4)
+strike(GEAR, 0.72, 1.1)
+put(braam((26, 38, 45), 3.4, 700), GEAR, 0.42, send=0.5)
+put(strings((50, 57, 65), BAR * 3.2, 1.8, 1.4, 1100), GEAR, 0.42, send=0.6)
+
+# It draws the machine: a pulse begins, and tension with it.
+strike(PLAN, 0.62)
+put(braam((22, 34, 41), 3.4, 800), PLAN, 0.42, send=0.5)
+for i in range(24):
+    n = (50, 57, 62, 57)[i % 4]
+    put(pluck(n, 3 + i * 0.35), PLAN + i * BEAT / 4, 0.05 + i * 0.004, (i % 2 - 0.5) * 0.7, 0.35)
+put(riser(BAR * 1.5, 50, 74), PLAN, 0.13, send=0.5)
+put(sweep(BAR * 1.3, 90, 6000, 3), PLAN + BAR * 0.2, 0.26, send=0.3)
+
+# It slams together: one hit for each part, closer and closer.
+times = [BUILD + n * BEAT for n in range(7)] + [BUILD + (7 + n * 0.5) * BEAT for n in range(6)]
+for i, at in enumerate(times):
+    big = i in (0, 4)
+    strike(at, 0.85 if big else 0.52, 1 if big else 0.6, 3 if big else 1.4, 0.25)
+    put(clank(0.8 + i * 0.05), at, 0.3, (i % 3 - 1) * 0.5, 0.5, hits)
+    put(swoosh(0.55), at - 0.45, 0.17, send=0.2)
+put(braam((26, 38, 45), 2.6, 1500), BUILD, 0.5, send=0.4)
+put(braam((29, 41, 48), 2.6, 1500), BUILD + BAR, 0.5, send=0.4)
+put(braam((31, 43, 50), 2.6, 1700), BUILD + BAR * 2, 0.5, send=0.4)
+for i in range(48):
+    n = (50, 57, 62, 65)[i % 4] + (0, 3, 5)[i // 16]
+    put(pluck(n, 7 + i * 0.12), BUILD + i * BEAT / 4, 0.12, (i % 2 - 0.5) * 0.7, 0.25)
+put(strings((62, 65, 69), BAR * 3, 2.5, 0.05, 2600), BUILD, 0.4, send=0.4)
+put(riser(BAR * 2, 50, 81), START - BAR * 2, 0.2, send=0.35)
+put(sweep(BAR * 1.6, 90, 9000, 3), START - BAR * 1.6, 0.36, send=0.2)
+
+# It wakes, and runs: D minor, B flat, F, C, with the pulse at full speed.
+strike(START, 1.15, 1.7, 4.5, 0.6)
+put(braam((26, 38, 45, 50), 5, 2600), START, 0.72, send=0.6)
+put(clank(0.6, 2.5), START, 0.35, 0, 1, hits)
+chords = {8: (38, 57, 62, 65), 9: (38, 57, 62, 65), 10: (34, 58, 62, 65), 11: (41, 57, 60, 65), 12: (36, 55, 60, 64),
+          13: (38, 57, 62, 65), 14: (34, 58, 62, 65), 15: (41, 57, 60, 65), 16: (36, 55, 60, 64), 17: (38, 57, 62, 65), 18: (34, 58, 62, 65)}
+for bar, (root, *upper) in chords.items():
     at = bar * BAR
-    quiet = bar < 4
-    level = 0.34 if quiet else 0.42 if bar < 8 else 0.36 if bar < 14 else 0.5
-    if bar < 20:
-        put(pad(chord, BAR, 700 if quiet else 1200 if bar < 14 else 1700), at, level, send=0.5)
+    wide = bar >= 15
+    put(strings((*upper, upper[0] + 12), BAR + 0.5, 0.12, 0.5, 3200 if wide else 2100), at, 0.62 if wide else 0.4, send=0.55)
+    if bar > 8:
+        t = span(BEAT / 2)
+        for i in range(8):  # a bass that breathes with the drum
+            saw = 2 * ((t * hz(root)) % 1) - 1 + np.sin(2 * np.pi * t * hz(root - 12)) * 1.4
+            env = np.clip(t / 0.01, 0, 1) * np.clip((BEAT / 2 - t) / 0.04, 0, 1)
+            put(np.tanh(band(saw, 30, 420) * 1.2) * env, at + i * BEAT / 2, 0.3 if i % 2 else 0.17, 0, 0.05)
+        for i in range(16):
+            n = [*upper, upper[1]][i % 4] + (12 if i % 8 > 3 else 0)
+            put(pluck(n, 9 + 5 * np.sin(np.pi * i / 16) + (4 if wide else 0)), at + i * BEAT / 4, 0.13, (i % 2 - 0.5) * 0.9, 0.3)
+    # drums
+    if 9 <= bar < 19:
+        first = 1.0 if bar in (15,) else 0.74
+        strike(at, first, 1.3 if bar == 15 else 0.8, 3.5 if bar == 15 else 1.8, 0.35)
+        for b, g, n in ((1, 0.34, 45), (1.5, 0.2, 48), (2, 0.5, 40), (2.75, 0.24, 48), (3, 0.36, 45), (3.5, 0.3, 45), (3.75, 0.22, 50)):
+            put(taiko(n), at + b * BEAT, g, (n - 45) * 0.08, 0.3, hits)
+        for i in range(8):
+            tick = band(noise(0.09), 6500) * np.exp(-span(0.09) * 60)
+            put(tick, at + (i + 0.5) * BEAT / 2, 0.05, (i % 2 - 0.5) * 0.8, 0.2)
+        if bar < 15:  # each wheel arrives with a rush and a ring of glass
+            put(sweep(0.75, 200, 5000), at - 0.75, 0.2, send=0.2)
+            put(clank(1 + (bar - 9) * 0.08), at, 0.22, 0.25, 0.6, hits)
+            put(bell(74 + (0, 3, 5, 2, 7, 10)[bar - 9]), at, 0.11, 0.2, 1)
 
-# The idea: a few unhurried notes.
-for at, n in ((0.9, 78), (2.1, 76), (3.0, 74), (4.8, 81), (6.0, 78), (6.9, 76), (8.1, 74), (9.0, 69)):
-    put(piano(n), at, 0.3, rng.uniform(-0.3, 0.3), 0.8)
-put(piano(50, 4), 0.9, 0.22, 0, 0.6)
+# The globe opens: a tune over the top.
+put(braam((29, 41, 48, 53), 4.5, 2600), GLOBE, 0.55, send=0.6)
+put(sweep(BAR, 90, 9000, 3), GLOBE - BAR, 0.3, send=0.2)
+tune = ((15, 69, 1.5), (16.5, 72, 0.5), (17, 74, 1), (18, 77, 0.75), (18.75, 76, 0.75))
+for bar, note, bars in tune:
+    put(strings((note, note + 12, note - 12), bars * BAR + 0.5, 0.25, 0.5, 4200), bar * BAR, 0.6, send=0.7)
+for i in range(6):  # each country lands
+    put(bell(81 + (0, 3, 5, 8, 10, 12)[i], 3), GLOBE + BAR * (1.25 + i * 0.25) + (0.6 if i else 0), 0.09, (i % 3 - 1) * 0.6, 1)
 
-# The build: each part seats on its beat, a step higher as the machine closes.
-climb = [62, 64, 66, 69, 71, 74, 76, 78, 81, 83, 86, 88, 90, 93]
-for n in range(14):
-    at = 4 * BAR + n * BEAT
-    put(tick(), at, 0.2 + n * 0.008, np.sin(n * 1.9) * 0.6, 0.4)
-    put(glass(climb[n]), at, 0.085, np.sin(n * 1.9) * 0.6, 0.8)
-put(glass(98, 3), 4 * BAR + 15 * BEAT, 0.1, 0, 1)
+# Everything rushes back to one point, then silence.
+last = BOOM - 0.45 * BAR
+put(riser(last - FALL, 57, 93), FALL, 0.34, send=0.15)
+put(sweep(last - FALL + BAR * 0.6, 90, 11000, 2.6), FALL - BAR * 0.6, 0.55, send=0.1)
+put(strings((57, 61, 64, 69), last - FALL + 0.02, 0.2, 0.02, 4200), FALL, 0.6, send=0.15)
+for i in range(18):
+    at = FALL + (last - FALL) * (1 - (1 - i / 18) ** 1.6)
+    put(taiko(41 + i // 3), at, 0.2 + i * 0.022, (i % 2 - 0.5) * 0.4, 0.15, hits)
+    ducks.append((at, 0.3))
 
-# Running: plucks in sixteenths, from the build until the world appears.
-for bar in range(5, 19):
-    chord = chords[bar]
-    tones = [n + 12 for n in chord[1:]] + [chord[2] + 24]
-    order = [0, 2, 1, 3, 4, 2, 3, 1]
-    open_up = np.clip((bar - 5) / 4, 0.25, 1)
-    for s in range(16):
-        if bar < 7 and s % 2:
-            continue
-        accent = 1 if s % 4 == 0 else 0.62 if s % 2 == 0 else 0.42
-        level = 0.105 * open_up * accent * (0.62 if bar >= 14 else 1)
-        put(pluck(tones[order[s % 8] % len(tones)], 0.9, open_up), bar * BAR + s * BEAT / 4, level, np.sin(s * 0.8 + bar) * 0.55, 0.45)
+# The logo.
+strike(BOOM, 1.5, 2.6, 7, 0.9)
+put(braam((26, 38, 45, 50, 54), 8.5, 3400), BOOM, 0.95, send=0.8)
+put(clank(0.5, 3), BOOM, 0.4, 0, 1.4, hits)
+crash = np.stack([band(noise(5), 1500, 12000) for _ in (0, 1)], 1) * np.exp(-span(5) * 1.3)[:, None]
+put(crash, BOOM, 0.2, send=0.6)
+put(strings((50, 57, 62, 66, 69, 74), BAR * 4, 0.4, 3.5, 3000), BOOM, 0.62, send=0.7)
+for i, n in enumerate((74, 78, 81, 86, 90, 93)):
+    put(bell(n, 5), BOOM + 0.6 + i * BEAT / 2, 0.09, (i % 3 - 1) * 0.6, 1.2)
+strike(BOOM + BAR * 1.15, 0.5, 1.6, 4)
+put(bell(86, 5), BOOM + BAR * 1.15, 0.12, 0.2, 1.2)
+put(bell(81, 5), BOOM + BAR * 2.15, 0.1, -0.2, 1.2)
 
-for bar in range(7, 18):
-    if bar == 14:
-        continue
-    root = chords[bar][0] - 12
-    root += 12 if root < 33 else 0
-    for b, length in ((0, 1.4), (1.5, 0.9), (2.5, 1.4)):
-        put(bass(root, length * BEAT), bar * BAR + b * BEAT, 0.3 if bar < 14 else 0.22, 0, 0.05)
-for bar in range(8, 18):
-    if bar == 14:
-        continue
-    for b in range(4):
-        put(kick(), (bar + b / 4) * BAR, 0.42 if bar < 14 else 0.28, 0, 0.04)
-        put(shaker(), (bar + b / 4) * BAR + BEAT / 2, 0.06, 0.25, 0.2)
-        put(shaker(), (bar + b / 4) * BAR + BEAT * 0.75, 0.028, -0.25, 0.2)
+# ---------------------------------------------------------------- the mix
 
-# One clear bell as each service lights up.
-for i, n in enumerate((81, 78, 83, 81, 86, 90)):
-    put(glass(n, 3), (8 + i) * BAR, 0.15, -0.2, 0.9)
-    put(piano(n - 12), (8 + i) * BAR, 0.24, -0.1, 0.6)
-
-# Across the world: a note for every country the light reaches.
-for i, n in enumerate((78, 81, 83, 86, 90)):
-    put(glass(n, 3), (15 + i * 0.36) * BAR + 0.82, 0.12, 0.5 - i * 0.25, 1)
-for at, n in ((14.25, 81), (14.75, 78), (15.5, 76), (16.5, 74), (17, 78), (17.75, 76)):
-    put(piano(n), at * BAR, 0.24, 0.1, 0.8)
-
-# Between scenes.
-put(air(1.5), 8 * BAR - 1.5, 0.11, -0.2, 0.5)
-put(air(1.6), 14 * BAR - 1.4, 0.13, 0.2, 0.5)
-put(air(2.2), 19.42 * BAR - 2.2, 0.22, 0, 0.5)
-
-# Home: everything lands on the logo together.
-home = 19.42 * BAR
-t = span(3)
-put(np.sin(2 * np.pi * np.cumsum(38 + 40 * np.exp(-t * 9)) / SR) * np.exp(-t * 1.9), home, 0.6, 0, 0.25)
-put(air(2.4, up=False), home, 0.13, 0, 0.8)
-put(pad((38, 50, 57, 62, 66, 69, 74), 6, 2000), home, 0.62, 0, 0.6)
-for i, n in enumerate((62, 69, 74, 78, 81, 86)):
-    put(piano(n, 5), home + i * 0.05, 0.28, (i - 2.5) * 0.15, 0.8)
-for i, n in enumerate((86, 90, 93, 98)):
-    put(glass(n, 4), home + 0.6 + i * BEAT / 2, 0.08, (i - 1.5) * 0.35, 1)
-put(piano(81, 4), 21.5 * BAR, 0.2, 0.1, 0.9)
-put(piano(74, 4), 22 * BAR, 0.2, -0.1, 0.9)
-
-# One large, soft room around all of it.
-t = span(3.4)
-room = rng.normal(0, 1, (len(t), 2)) * (np.exp(-t * 1.9) * np.clip(t / 0.02, 0, 1))[:, None]
-for c in (0, 1):
-    room[:, c] = soften(room[:, c], 3600)
+# One enormous room around all of it, cut dead for the silence.
+t = span(4.5)
+room = rng.normal(0, 1, (len(t), 2)) * (np.exp(-t * 1.5) * np.clip(t / 0.03, 0, 1))[:, None]
+room = np.stack([band(room[:, c], 130, 4200, 1) for c in (0, 1)], 1)
 room /= np.sqrt((room**2).sum(0))
 size = 1 << int(np.ceil(np.log2(len(wet) + len(room))))
-echo = np.fft.irfft(np.fft.rfft(wet, size, axis=0) * np.fft.rfft(room, size, axis=0), size, axis=0)[: len(dry)]
+echo = np.fft.irfft(np.fft.rfft(wet, size, axis=0) * np.fft.rfft(room, size, axis=0), size, axis=0)[:N]
 
-mix = (dry + echo * 0.85)[:N]
-fade = np.clip((TOTAL - np.arange(N) / SR) / 1.6, 0, 1) ** 1.5
-mix *= (fade * np.clip(np.arange(N) / SR / 0.4, 0, 1))[:, None]
-mix = np.tanh(mix / np.percentile(np.abs(mix), 99.9) * 1.05) * 0.84
+clock = np.arange(N) / SR
+duck = np.ones(N)
+for at, depth in ducks:
+    i = int(at * SR)
+    k = 1 - 0.62 * depth * np.exp(-(clock[i : i + SR]) * 7)
+    duck[i : i + SR] = np.minimum(duck[i : i + SR], k[: len(duck) - i])
+mix = hits[:N] * 0.95 + (bed[:N] + echo * 0.8) * duck[:, None]
+
+mix[clock < BOOM] *= np.clip((last + 0.12 - clock[clock < BOOM]) / 0.12, 0.0, 1)[:, None] ** 2
+mix *= (np.clip(clock / 0.05, 0, 1) * np.clip((TOTAL - clock) / 2.6, 0, 1) ** 1.3)[:, None]
+mix = np.stack([band(mix[:, c], 26) for c in (0, 1)], 1)
+# Phones cannot play the lowest notes, so the middle has to carry the weight too.
+mix = mix * 0.72 + np.stack([band(mix[:, c], 380, None, 1) * 1.15 + band(mix[:, c], 2600, None, 1) * 0.7 for c in (0, 1)], 1)
+mix = np.tanh(mix / np.percentile(np.abs(mix), 99.9) * 1.1)
+mix = np.stack([band(mix[:, c], None, 13000) for c in (0, 1)], 1)
+mix *= 0.8 / np.abs(mix).max()
 
 with wave.open(sys.argv[1], 'wb') as f:
     f.setnchannels(2)
