@@ -1,5 +1,6 @@
 import { ArrowUpRight } from 'lucide-react';
 import { PageShell } from '../components/PageShell';
+import { CityStage } from '../components/city/CityStage';
 import { Reveal } from '../components/Reveal';
 import { ShopSection } from '../components/shop/ShopSection';
 import { services } from '../data/services';
@@ -17,13 +18,22 @@ export function Services() {
           <span className="italic">to move you forward</span>
         </>
       }
-      intro="Six practices that work as one. Most engagements start in a single lane and grow across several as the picture gets clearer."
+      intro={
+        <p className="lg:max-w-[20rem] xl:max-w-[24rem]">
+          Six practices that work as one. Most engagements start in a single lane and grow across
+          several as the picture gets clearer.
+        </p>
+      }
       nextId="work"
+      stage={<CityStage />}
     >
       <div className="grid gap-8 lg:grid-cols-2 lg:gap-10">
         {services.map((service, i) => (
           <Reveal key={service.slug} delay={(i % 2) * 0.1} className="h-full">
-            <article className="glass group flex h-full flex-col overflow-hidden rounded-[2.5rem]">
+            <article
+              id={service.slug}
+              className="glass group flex h-full scroll-mt-28 flex-col overflow-hidden rounded-[2.5rem]"
+            >
               <div className="aspect-[16/10] overflow-hidden">
                 <img
                   src={service.art}

@@ -15,14 +15,16 @@ interface PageShellProps {
   children: ReactNode;
   /** id of the destination offered at the foot of the page */
   nextId?: string;
+  /** a large scene that stands beside the title on computers, below it on phones */
+  stage?: ReactNode;
 }
 
-export function PageShell({ eyebrow, title, intro, children, nextId }: PageShellProps) {
+export function PageShell({ eyebrow, title, intro, children, nextId, stage }: PageShellProps) {
   const next = navNodes.find((n) => n.id === nextId);
 
   return (
     <PageTransition>
-      <div className="relative min-h-dvh overflow-hidden bg-offwhite">
+      <div className="relative min-h-dvh overflow-hidden supports-[overflow:clip]:overflow-clip bg-offwhite">
         <AuroraBackground />
 
         <main
@@ -30,36 +32,39 @@ export function PageShell({ eyebrow, title, intro, children, nextId }: PageShell
           tabIndex={-1}
           className="relative z-10 px-6 pb-28 pt-28 outline-none md:px-14 md:pt-32 lg:px-24 lg:pt-36"
         >
-          <header className="max-w-4xl">
-            <motion.p
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-              className="font-sans text-[10px] uppercase tracking-[0.34em] text-purple"
-            >
-              {eyebrow}
-            </motion.p>
-
-            <motion.h1
-              initial={{ opacity: 0, y: 26 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 1.1, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-7 font-display text-[clamp(2.4rem,6.5vw,4.4rem)] font-light leading-[1.05] tracking-[-0.02em] text-navy"
-            >
-              {title}
-            </motion.h1>
-
-            {intro && (
-              <motion.div
-                initial={{ opacity: 0, y: 22 }}
+          <div className={stage ? 'with-stage' : undefined}>
+            <header className="max-w-4xl">
+              <motion.p
+                initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 1.1, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                className="mt-9 max-w-xl font-serif text-[18px] leading-relaxed text-navy/70 md:text-[20px]"
+                transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+                className="font-sans text-[10px] uppercase tracking-[0.34em] text-purple"
               >
-                {intro}
-              </motion.div>
-            )}
-          </header>
+                {eyebrow}
+              </motion.p>
+
+              <motion.h1
+                initial={{ opacity: 0, y: 26 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 1.1, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+                className="mt-7 font-display text-[clamp(2.4rem,6.5vw,4.4rem)] font-light leading-[1.05] tracking-[-0.02em] text-navy"
+              >
+                {title}
+              </motion.h1>
+
+              {intro && (
+                <motion.div
+                  initial={{ opacity: 0, y: 22 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 1.1, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                  className="mt-9 max-w-xl font-serif text-[18px] leading-relaxed text-navy/70 md:text-[20px]"
+                >
+                  {intro}
+                </motion.div>
+              )}
+            </header>
+            {stage}
+          </div>
 
           <div className="mt-20 md:mt-24">{children}</div>
 
