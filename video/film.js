@@ -1116,7 +1116,7 @@ figures.forEach(([from, to, value, label], i) => {
   const places = i === 3 ? `<p class="places">${split('Malaysia, Singapore, Indonesia,')}<br>${split('Sri Lanka, India, Qatar')}</p>` : '';
   cue(S.globe + BAR * from + (i ? 0.04 : 0.45), S.globe + BAR * to - 0.26, `<b class="w">${value}</b><p>${split(label)}</p>${places}`, 'figure', 0.07);
 });
-cue(S.boom + BAR * 1.15, 999, `<h2>${split('Different ideas,')} <i>${split('brighter tomorrows.')}</i></h2><p>${split('artenginemy.com')}<br>${split('hello@artenginemy.com')}</p>`, 'end', 0.16);
+cue(S.boom + BAR * 1.15, 999, `<h2>${split('Different ideas,')} <i>${split('brighter tomorrows.')}</i></h2><div class="pills"><span class="w pill">artenginemy.com</span><span class="w pill blue">hello@artenginemy.com</span></div>`, 'end', 0.2);
 
 function setWords(t) {
   quiet.value = 0;
@@ -1128,7 +1128,11 @@ function setWords(t) {
     if (!el.classList.contains('end')) quiet.value = ease(t, from - 0.3, from + 0.5) * (1 - leave);
     bits.forEach((bit, i) => {
       const k = out(ramp(t, from + i * stagger, from + i * stagger + 0.75));
-      bit.style.opacity = k * (1 - leave);
+      // Neon stutters before it holds.
+      const neon = bit.classList.contains('pill');
+      const lit = neon && k < 0.97 && Math.sin(t * 90 + i * 2) < 0.1 ? 0.3 : 1;
+      if (neon) bit.style.setProperty('--glow', (0.8 + 0.35 * Math.exp(-((t / (BAR / 2)) % 1) * 3)).toFixed(3));
+      bit.style.opacity = k * lit * (1 - leave);
       bit.style.filter = `blur(${((1 - k) * 0.22 + leave * 0.12).toFixed(3)}em)`;
       bit.style.transform = `translateY(${(1 - k) * 0.18}em) scale(${1.08 - k * 0.08 + leave * 0.03})`;
     });
