@@ -11,7 +11,6 @@ import { TransitionLink } from '../components/TransitionLink';
 import { useTransition } from '../context/TransitionContext';
 import { navNodes } from '../data/navigation';
 import { STORY_VIDEO_URL } from '../data/site';
-import { useScrollLock } from '../hooks/useScrollLock';
 import './home.css';
 
 const rise = (delay: number) => ({
@@ -30,9 +29,6 @@ export function Home() {
     if (STORY_VIDEO_URL) setStoryOpen(true);
     else run(() => navigate('/about'));
   };
-
-  // the page fits the screen exactly, so nothing below it is worth scrolling to
-  useScrollLock(true);
 
   // the browser's own bars follow the night, and go back with the next page
   useEffect(() => {
