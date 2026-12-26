@@ -90,7 +90,9 @@ export function PageShell({ eyebrow, title, intro, children, nextId }: PageShell
               <p className="mt-2 font-serif text-sm italic text-muted">{next.previewText}</p>
             </motion.div>
           )}
-        <SiteFooter />
+          <div className="mt-16">
+            <SiteFooter />
+          </div>
         </main>
       </div>
     </PageTransition>

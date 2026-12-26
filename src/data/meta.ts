@@ -18,7 +18,7 @@ const staticMeta: Record<string, PageMeta> = {
   '/about': {
     title: `About Us — ${SITE}`,
     description:
-      'Art Engine My Solutions is a creative technology partner combining creativity, technology and strategy to create digital experiences that drive real impact.',
+      'The vision, mission and values of Art Engine My Solutions, a creative technology partner in Kuala Lumpur since 2018, and how we work with our clients.',
   },
   '/services': {
     title: `Services — ${SITE}`,
