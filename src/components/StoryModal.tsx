@@ -2,7 +2,8 @@ import { useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { useScrollLock } from '../hooks/useScrollLock';
-import { STORY_VIDEO_URL } from '../data/site';
+import { useMediaQuery } from '../hooks/useMediaQuery';
+import { STORY_VIDEO_TALL_URL, STORY_VIDEO_URL } from '../data/site';
 
 const isFile = /\.(mp4|webm|mov)$/i.test(STORY_VIDEO_URL);
 
@@ -12,6 +13,8 @@ const isFile = /\.(mp4|webm|mov)$/i.test(STORY_VIDEO_URL);
  */
 export function StoryModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   useScrollLock(open);
+  const upright = useMediaQuery('(max-aspect-ratio: 3/4)');
+  const film = upright ? STORY_VIDEO_TALL_URL : STORY_VIDEO_URL;
 
   useEffect(() => {
     if (!open) return;
@@ -37,8 +40,12 @@ export function StoryModal({ open, onClose }: { open: boolean; onClose: () => vo
           onClick={onClose}
         >
           <motion.div
-            className="relative w-full max-w-4xl overflow-hidden rounded-3xl bg-black shadow-2xl"
-            style={{ aspectRatio: '16 / 9' }}
+            className="relative overflow-hidden rounded-3xl bg-black shadow-2xl"
+            style={
+              upright
+                ? { aspectRatio: '9 / 16', width: 'min(100%, 43svh)' }
+                : { aspectRatio: '16 / 9', width: 'min(100%, 72rem, 142svh)' }
+            }
             initial={{ opacity: 0, scale: 0.94, y: 18 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 10 }}
@@ -46,7 +53,15 @@ export function StoryModal({ open, onClose }: { open: boolean; onClose: () => vo
             onClick={(e) => e.stopPropagation()}
           >
             {isFile ? (
-              <video src={STORY_VIDEO_URL} controls autoPlay playsInline className="h-full w-full" />
+              <video
+                key={film}
+                src={film}
+                poster={film.replace(/\.\w+$/, '.webp')}
+                controls
+                autoPlay
+                playsInline
+                className="h-full w-full"
+              />
             ) : (
               <iframe
                 src={STORY_VIDEO_URL}

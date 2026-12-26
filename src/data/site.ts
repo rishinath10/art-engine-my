@@ -76,4 +76,7 @@ export const legal = {
  * embed link, or a direct .mp4. While it is blank the button routes to the
  * About page instead of doing nothing.
  */
-export const STORY_VIDEO_URL = '';
+export const STORY_VIDEO_URL = '/film/story-1.mp4';
+/** The upright cut of the same film, for phones. Give a new film a new number:
+ *  browsers keep these files for a year. */
+export const STORY_VIDEO_TALL_URL = '/film/story-1-tall.mp4';
