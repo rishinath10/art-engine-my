@@ -1116,7 +1116,7 @@ figures.forEach(([from, to, value, label], i) => {
   const places = i === 3 ? `<p class="places">${split('Malaysia, Singapore, Indonesia,')}<br>${split('Sri Lanka, India, Qatar')}</p>` : '';
   cue(S.globe + BAR * from + (i ? 0.04 : 0.45), S.globe + BAR * to - 0.26, `<b class="w">${value}</b><p>${split(label)}</p>${places}`, 'figure', 0.07);
 });
-cue(S.boom + BAR * 1.15, 999, `<h2>${split('Different ideas,')} <i>${split('brighter tomorrows.')}</i></h2><p>${split('artenginemy.com')}</p>`, 'end', 0.2);
+cue(S.boom + BAR * 1.15, 999, `<h2>${split('Different ideas,')} <i>${split('brighter tomorrows.')}</i></h2><p>${split('artenginemy.com')}<br>${split('hello@artenginemy.com')}</p>`, 'end', 0.16);
 
 function setWords(t) {
   quiet.value = 0;
