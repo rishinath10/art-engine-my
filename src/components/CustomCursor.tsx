@@ -42,7 +42,7 @@ export function CustomCursor() {
 
   return (
     <motion.div
-      className={`pointer-events-none fixed left-0 top-0 z-[999] flex items-center justify-center rounded-full ${
+      className={`cursor-dot pointer-events-none fixed left-0 top-0 z-[999] flex items-center justify-center rounded-full ${
         label ? 'border border-purple/60 bg-white/25 backdrop-blur-[2px]' : 'bg-navy'
       }`}
       style={{

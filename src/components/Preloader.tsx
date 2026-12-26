@@ -9,7 +9,7 @@ const MIN_DURATION = 700;
  * First-load curtain. Waits for the two faces the first screen paints in — not
  * every face on the site — plus a floor duration, then lifts.
  */
-export function Preloader() {
+export function Preloader({ night }: { night: boolean }) {
   const [done, setDone] = useState(false);
 
   useEffect(() => {
@@ -48,7 +48,7 @@ export function Preloader() {
     <AnimatePresence>
       {!done && (
         <motion.div
-          className="fixed inset-0 z-[1000] flex flex-col items-center justify-center bg-offwhite"
+          className={`fixed inset-0 z-[1000] flex flex-col items-center justify-center ${night ? 'bg-[#08051e]' : 'bg-offwhite'}`}
           // pointerEvents goes with the exit: the curtain stays mounted for
           // the length of the fade, and without this it keeps swallowing taps
           // on the hub behind it long after it has become invisible.
@@ -61,10 +61,10 @@ export function Preloader() {
             exit={{ opacity: 0, scale: 1.06 }}
             transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           >
-            <Logo className="w-[168px] md:w-[210px]" />
+            <Logo className={`w-[168px] md:w-[210px] ${night ? 'brightness-0 invert' : ''}`} />
           </motion.div>
 
-          <div className="mt-12 h-px w-32 overflow-hidden bg-navy/10">
+          <div className={`mt-12 h-px w-32 overflow-hidden ${night ? 'bg-white/15' : 'bg-navy/10'}`}>
             <motion.div
               className="h-full bg-gradient-to-r from-purple to-royal"
               initial={{ x: '-100%' }}
@@ -77,7 +77,7 @@ export function Preloader() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.8, delay: 0.3 }}
-            className="mt-6 font-sans text-[9px] uppercase tracking-[0.34em] text-muted"
+            className={`mt-6 font-sans text-[9px] uppercase tracking-[0.34em] ${night ? 'text-white/70' : 'text-muted'}`}
           >
             Creativity · Technology · Digitalization
           </motion.p>

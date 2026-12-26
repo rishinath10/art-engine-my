@@ -1,38 +1,40 @@
 /**
- * Little KL: a miniature Kuala Lumpur in frosted glass, one building per service.
- * Drawn with three.js and only fetched on the Services page, after everything else.
+ * Little KL at night: a miniature Kuala Lumpur in frosted glass, filmed for the
+ * homepage by film.mjs. Everything is a function of time and comes back to
+ * where it began after LOOP seconds, so the film repeats without a seam.
  */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+/** Seconds until the film starts again. */
+export const LOOP = 20;
 
 const TAU = Math.PI * 2;
 const lerp = (a, b, k) => a + (b - a) * k;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
-/**
- * canvas   where to draw; its parent decides the size
- * labels   { [slug]: HTMLElement } moved to follow the buildings
- * small    a phone: fewer pixels, smaller textures
- * onPick   called with a slug, or null for a tap on nothing
- * onHover  the same, for a mouse
- * onTired  the device cannot keep up, even at the lowest setting
- */
-export async function createCity({ canvas, labels: labelElements = {}, small = false, onPick, onHover, onTired }) {
+export async function createCity(canvas, width, height) {
   let seed = 11;
   const rnd = (a = 0, b = 1) => {
     seed = (seed * 16807) % 2147483647;
     return a + ((b - a) * seed) / 2147483647;
   };
 
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-  const sharpest = Math.min(devicePixelRatio, small ? 1.75 : 2);
-  renderer.setPixelRatio(sharpest);
+  const renderer = new THREE.WebGLRenderer({ canvas, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(1);
+  renderer.setSize(width, height, false);
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene();
+  // comes out of the tone mapping as the homepage's own night, #08051e
+  scene.background = new THREE.Color().setRGB(0.019, 0.0184, 0.03);
   const city = new THREE.Group();
   scene.add(city);
   const camera = new THREE.PerspectiveCamera(20, 1, 1, 200);
@@ -63,12 +65,12 @@ export async function createCity({ canvas, labels: labelElements = {}, small = f
     card('#241c5c', 1, 10, 4, 10, 0, 10);
     card('#241c5c', 1, 24, 24, 0, -14, 0);
     scene.environment = new THREE.PMREMGenerator(renderer).fromScene(room, 0.03).texture;
-    scene.environmentIntensity = 0.8;
+    scene.environmentIntensity = 0.23;
   }
-  const sun = new THREE.DirectionalLight('#fff6ff', 2.1);
+  const sun = new THREE.DirectionalLight('#7d86ff', 0.5);
   sun.position.set(-9, 17, 9);
   sun.castShadow = true;
-  sun.shadow.mapSize.setScalar(small ? 1024 : 2048);
+  sun.shadow.mapSize.setScalar(2048);
   // Nothing that casts a shadow moves, so it is worked out once.
   sun.shadow.autoUpdate = false;
   sun.shadow.needsUpdate = true;
@@ -97,6 +99,7 @@ export async function createCity({ canvas, labels: labelElements = {}, small = f
         .replace(
           '#include <common>',
           `#include <common>
+          #define LOOP ${LOOP.toFixed(1)}
           uniform float clock; varying vec4 vKind; varying vec3 vAt; varying vec3 vFace;
           float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }`,
         )
@@ -119,30 +122,19 @@ export async function createCity({ canvas, labels: labelElements = {}, small = f
             float fade = 1.0 - smoothstep(0.35, 0.9, soft.y);
             body = mix(body, tint * 0.72, floorLine * 0.5 * fade);
             float pane = smoothstep(0.14, 0.14 + soft.x, in_.x) * smoothstep(0.14, 0.14 + soft.x, 1.0 - in_.x) * smoothstep(0.24, 0.24 + soft.y, in_.y) * smoothstep(0.2, 0.2 + soft.y, 1.0 - in_.y);
-            float luck = hash(cell + vKind.z);
-            float on = step(1.0 - vKind.y, luck) * (0.75 + 0.25 * sin(clock * (0.4 + luck) + luck * 40.0));
+            float luck = hash(cell + floor(vKind.z + 0.5));
+            float on = step(1.0 - vKind.y * 2.4, luck) * (0.75 + 0.25 * sin(clock * 6.2831853 / LOOP * floor(1.0 + luck * 5.0) + luck * 40.0));
             body = mix(body, tint * 0.8, pane * 0.22 * fade);
             lamp = mix(vec3(0.42, 0.2, 1.0), vec3(0.14, 0.36, 1.0), hash(cell.yx + 3.0)) * pane * on * fade;
           }
           diffuseColor.rgb = mix(body, body * 0.35 + lamp * 0.8, clamp(lamp.b * 1.4, 0.0, 1.0));`,
         )
-        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += lamp * 0.95 + tint * 0.07;')
-        .replace(
-          '#include <transmission_fragment>',
-          `#include <transmission_fragment>
-          #ifdef USE_TRANSMISSION
-            // where nothing stands behind the glass, the pale page does
-            totalDiffuse += material.transmission * (1.0 - transmitted.a) * diffuseColor.rgb * vec3(0.98, 0.97, 1.08);
-          #endif`,
-        )
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += lamp * 2.1 + tint * vec3(0.05, 0.03, 0.12);')
         .replace(
           '#include <opaque_fragment>',
-          `#ifdef USE_TRANSMISSION
-            material.transmissionAlpha = 1.0; // solid against the page
-          #endif
-          float edge = 1.0 - clamp(abs(dot(normalize(vNormal), normalize(vViewPosition))), 0.0, 1.0);
+          `float edge = 1.0 - clamp(abs(dot(normalize(vNormal), normalize(vViewPosition))), 0.0, 1.0);
           vec3 rim = mix(vec3(0.44, 0.2, 1.0), vec3(0.16, 0.38, 1.0), smoothstep(-6.0, 6.0, vAt.x - vAt.z));
-          outgoingLight = mix(outgoingLight, rim, pow(edge, 3.0) * 0.5);
+          outgoingLight = mix(outgoingLight, rim, pow(edge, 2.2) * 0.75);
           #include <opaque_fragment>`,
         );
     };
@@ -157,6 +149,7 @@ export async function createCity({ canvas, labels: labelElements = {}, small = f
   const still3d = [];
   const solid3d = [];
   const cores = [];
+  const neon = [];
   const colour = new THREE.Color();
   /** floors: lines per unit of height, lights: share of lit windows. */
   function dress(g, tint, { floors = 0, lights = 0, top } = {}) {
@@ -168,7 +161,7 @@ export async function createCity({ canvas, labels: labelElements = {}, small = f
     colour.set(tint);
     const c = new Float32Array(n * 3);
     const k = new Float32Array(n * 4);
-    const own = rnd(0, 99);
+    const own = Math.floor(rnd(0, 99));
     for (let i = 0; i < n; i++) {
       c.set([colour.r, colour.g, colour.b], i * 3);
       k.set([floors, lights, own, high], i * 4);
@@ -215,17 +208,6 @@ export async function createCity({ canvas, labels: labelElements = {}, small = f
 
   // ---------------------------------------------------------------- the six landmarks
 
-  const anchors = [];
-  const hits = [];
-  /** roof: where the label stands. w, h: the block a tap has to land on. rim: label hangs below the island instead. */
-  const anchor = (slug, x, roof, z, w, h, rim) => {
-    const hit = new THREE.Mesh(new THREE.BoxGeometry(w, h, w).translate(x, h / 2, z));
-    hit.userData.slug = slug;
-    hit.updateMatrixWorld();
-    hits.push(hit);
-    anchors.push({ slug, at: new THREE.Vector3(x, roof, z), rim: rim && new THREE.Vector3(...rim), look: new THREE.Vector3(x, h * 0.5, z), near: Math.max(20, h * 3.9) });
-  };
-
   // Petronas Twin Towers
   {
     const star = (r) => polygon(Array.from({ length: 16 }, (_, i) => [Math.cos((i / 16) * TAU) * r * (i % 2 ? 0.86 : 1), Math.sin((i / 16) * TAU) * r * (i % 2 ? 0.86 : 1)]));
@@ -258,7 +240,6 @@ export async function createCity({ canvas, labels: labelElements = {}, small = f
     }
     put(extrude(rounded(1.9, 0.5, 1.25), 0.55, 0.06), '#d8ccff', cx + 1.05, 0, cz + 1.05, { spin: Math.PI / 4, floors: 4, lights: 0.4 });
     shade(cx + 1, cz + 1, 3.8, 2.6, Math.PI / 4);
-    anchor('digital-transformation', cx, small ? 12.3 : 10.6, cz, 4.2, 9);
   }
 
   // KL Tower on its green hill
@@ -268,9 +249,8 @@ export async function createCity({ canvas, labels: labelElements = {}, small = f
     put(new THREE.SphereGeometry(2.6, 48, 24, 0, TAU, 0, 0.72).translate(0, -1.95, 0), '#a9bcff', x, 0, z, { top: 1 });
     const profile = [[0.42, 0.5], [0.3, 0.75], [0.2, 1.1], [0.17, 4.5], [0.24, 4.72], [0.56, 5.0], [0.68, 5.14], [0.7, 5.28], [0.64, 5.42], [0.5, 5.5], [0.46, 5.62], [0.3, 5.72], [0.2, 5.92], [0.09, 6.0], [0.075, 6.8], [0.045, 6.85], [0.035, 7.6], [0.001, 7.9]].map(([r, y]) => new THREE.Vector2(r, y));
     put(new THREE.LatheGeometry(profile, 48), '#8fb0ff', x, 0, z, { top: 7 });
-    for (const [r, y] of [[0.71, 5.2], [0.68, 5.36]]) put(new THREE.TorusGeometry(r, 0.025, 8, 48).rotateX(Math.PI / 2), VIOLET, x, y, z, { top: 99 });
+    for (const [r, y] of [[0.71, 5.2], [0.68, 5.36]]) neon.push(new THREE.TorusGeometry(r, 0.025, 8, 48).rotateX(Math.PI / 2).translate(x, y, z).toNonIndexed().deleteAttribute('uv'));
     shade(x, z, 4);
-    anchor('agentic-ai-solutions', x, 8.35, z, 2.4, 7.5);
   }
 
   // Merdeka 118: a folded crystal
@@ -312,7 +292,6 @@ export async function createCity({ canvas, labels: labelElements = {}, small = f
     put(box(3.5, 0.5, 3.1, 0.12), '#d3cbff', x, 0, z, { floors: 4, lights: 0.4 });
     core(x, z, 0.5, 8.2, 1.25);
     shade(x, z, 3.7, 3.3);
-    anchor('strategy-consulting', x, 11.6, z, 3, 10);
   }
 
   // The art studio: a white gallery of vaults, with a ring to walk through
@@ -330,7 +309,6 @@ export async function createCity({ canvas, labels: labelElements = {}, small = f
     }
     for (const s of [-1.1, 0, 1.1]) core(x + s, z - 0.3, 0.22, 1.2, 0.9);
     shade(x, z - 0.2, 3.5, 2.1);
-    anchor('creative-digital-experiences', x, 3.1, z, 3.4, 2, [x, -1.1, LAND]);
   }
 
   // The workshop: gears that turn on its face
@@ -358,15 +336,14 @@ export async function createCity({ canvas, labels: labelElements = {}, small = f
     }
     put(new THREE.CylinderGeometry(0.17, 0.2, 1.7, 24).translate(0, 0.85, 0), LILAC, x - 0.9, 1.9, z - 0.9);
     for (const [gx, gy, teeth, r, tint, way, phase] of [[-0.42, 1.0, 16, 0.72, VIOLET, 1, 0], [0.72, 1.32, 10, 0.45, BLUE, -1.6, 0.2], [0.62, 0.42, 7, 0.3, '#6a4cf6', -2.286, 0.1]]) {
-      const m = new THREE.Mesh(dress(gearShape(teeth, r), tint, { top: 9 }), glassSmooth);
+      // Plain glass: shading painted on would turn with the gear and give the loop away.
+      const m = new THREE.Mesh(gearShape(teeth, r), new THREE.MeshPhysicalMaterial({ color: tint, emissive: tint, emissiveIntensity: 0.55, roughness: 0.14, clearcoat: 1 }));
       m.position.set(x + gx, gy, z + 1.27);
-      m.castShadow = true;
       city.add(m);
-      gears.push({ m, way, phase });
+      gears.push({ m, way, teeth, phase });
     }
     core(x, z - 0.2, 0.6, 1.3, 0.8);
     shade(x, z, 2.9, 2.7);
-    anchor('technology-solutions', x, 3.6, z, 3, 2.7, [LAND, -1.1, z]);
   }
 
   // Shophouses under a digital sign
@@ -400,7 +377,6 @@ export async function createCity({ canvas, labels: labelElements = {}, small = f
     screen.position.set(x, 2.475, z - 0.02);
     city.add(screen);
     shade(x, z + 0.1, 3.5, 2.1);
-    anchor('business-digitalization', x, 3.35, z, 3.3, 3, [9.2, -1.35, 9.2]);
   }
   function paintSign(t) {
     const g = sign.ctx;
@@ -514,35 +490,44 @@ export async function createCity({ canvas, labels: labelElements = {}, small = f
     return flat;
   }
   put(band(rail, 0.44, 0.1, RAIL_Y - 0.1), '#d5caff', 0, 0, 0, { top: 0.6, solid: true });
-  for (const s of [-0.12, 0.12]) put(band(rail, 0.03, 0.04, RAIL_Y, s), VIOLET, 0, 0, 0, { top: 9 });
+  for (const s of [-0.12, 0.12]) neon.push(band(rail, 0.03, 0.04, RAIL_Y, s));
+  neon.push(band(along(loop(LAND + 0.01, 2.6)), 0.05, 0.05, -0.36));
   for (let i = 0; i < 34; i++) {
     const p = rail.getPointAt(i / 34);
     put(new THREE.CylinderGeometry(0.07, 0.085, RAIL_Y - 0.08, 14).translate(0, (RAIL_Y - 0.08) / 2, 0), LILAC, p.x, 0, p.z, { solid: true });
     shade(p.x, p.z, 0.3);
   }
-  const train = Array.from({ length: 5 }, (_, i) => {
+  // Two trains, so that each is where the other was when the film starts again.
+  const train = Array.from({ length: 10 }, (_, i) => {
     const g = new THREE.Group();
-    const body = new THREE.Mesh(dress(box(0.34, 0.36, 1.02, 0.12), i % 4 ? '#e9e2ff' : '#8a5cff', { top: 0.3 }), glassSmooth);
-    const pane = new THREE.Mesh(new RoundedBoxGeometry(0.352, 0.12, 0.8, 2, 0.05).translate(0, 0.22, 0), new THREE.MeshStandardMaterial({ color: '#2b3fc9', emissive: '#4a5cff', emissiveIntensity: 0.7, roughness: 0.1 }));
+    const body = new THREE.Mesh(dress(box(0.34, 0.36, 1.02, 0.12), (i % 5) % 4 ? '#e9e2ff' : '#8a5cff', { top: 0.3 }), glassSmooth);
+    const pane = new THREE.Mesh(new RoundedBoxGeometry(0.352, 0.12, 0.8, 2, 0.05).translate(0, 0.22, 0), new THREE.MeshStandardMaterial({ color: '#2b3fc9', emissive: '#4a5cff', emissiveIntensity: 2.4, roughness: 0.1 }));
     g.add(body, pane);
     city.add(g);
     return g;
   });
+  // Eight each way round the island, in two alternating colours so that a quarter lap looks the same, and four that cross it.
+  const beam = (tint, z) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.05, 0.03), new THREE.MeshBasicMaterial({ color: new THREE.Color(tint).multiplyScalar(2.2) }));
+    m.position.set(0, 0.06, z);
+    return m;
+  };
   const cars = Array.from({ length: 20 }, (_, i) => {
-    const m = new THREE.Mesh(dress(mergeGeometries([box(0.17, 0.09, 0.34, 0.04), box(0.14, 0.09, 0.18, 0.04).translate(0, 0.07, -0.01)]), ['#ffffff', '#8a5cff', '#4a7bff', '#d9ccff'][i % 4], { top: 0.2 }), glassSmooth);
+    const m = new THREE.Mesh(dress(mergeGeometries([box(0.17, 0.09, 0.34, 0.04), box(0.14, 0.09, 0.18, 0.04).translate(0, 0.07, -0.01)]), (i >> 1) % 2 ? '#8a5cff' : '#e6e0ff', { top: 0.2 }), glassSmooth);
+    m.add(beam('#cfe0ff', 0.18), beam('#ff4fa8', -0.18));
     city.add(m);
-    return { m, way: i % 2 ? 1 : -1, from: i / 20 + rnd(-0.015, 0.015), cross: i % 5 === 4 ? (i % 10 === 4 ? 'x' : 'z') : null };
+    return { m, way: i % 2 ? 1 : -1, from: (i >> 1) / 8 + (i % 2) * 0.05, cross: i < 16 ? null : i < 18 ? 'x' : 'z' };
   });
 
   // ---------------------------------------------------------------- the ground
 
   {
-    const px = small ? 1024 : 2048;
+    const px = 2048;
     const c = document.createElement('canvas');
     c.width = c.height = px;
     const g = c.getContext('2d');
     const u = px / (LAND * 2);
-    g.fillStyle = '#fbfaff';
+    g.fillStyle = '#1a1450';
     g.fillRect(0, 0, px, px);
     g.translate(px / 2, px / 2);
     g.scale(u, u);
@@ -557,13 +542,13 @@ export async function createCity({ canvas, labels: labelElements = {}, small = f
       g.lineTo(ROAD, 4.1);
       g.stroke();
     };
-    ringRoad(0.82, '#ffffff');
-    ringRoad(0.7, '#d6cff8');
+    ringRoad(0.82, '#6d46e8');
+    ringRoad(0.7, '#0f0b34');
     g.setLineDash([0.22, 0.22]);
     ringRoad(0.03, '#ffffff');
     g.setLineDash([]);
     // the park
-    g.fillStyle = '#dfe4ff';
+    g.fillStyle = '#1d1a62';
     g.beginPath();
     g.ellipse(LAKE.x, LAKE.z, 2.35, 2.2, 0, 0, TAU);
     g.fill();
@@ -571,7 +556,7 @@ export async function createCity({ canvas, labels: labelElements = {}, small = f
     // (drawn far off the canvas; only the blurred shadow lands on it)
     const away = px * 2;
     for (const [blur, alpha] of [[0.32, 0.34], [0.1, 0.3]]) {
-      g.shadowColor = `rgba(70,48,160,${alpha})`;
+      g.shadowColor = `rgba(4,2,20,${alpha * 1.6})`;
       g.shadowBlur = blur * u * 2;
       g.shadowOffsetX = away;
       g.fillStyle = '#000';
@@ -604,7 +589,7 @@ export async function createCity({ canvas, labels: labelElements = {}, small = f
   );
   water.position.set(LAKE.x, 0.03, LAKE.z);
   city.add(water);
-  put(new THREE.TorusGeometry(LAKE.r, 0.05, 10, 72).rotateX(Math.PI / 2), MILK, LAKE.x, 0.03, LAKE.z, { top: 1 });
+  neon.push(new THREE.TorusGeometry(LAKE.r, 0.03, 10, 72).rotateX(Math.PI / 2).translate(LAKE.x, 0.05, LAKE.z).toNonIndexed().deleteAttribute('uv'));
   const jets = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.035, 1), new THREE.MeshStandardMaterial({ color: '#fff', emissive: '#cfd8ff', emissiveIntensity: 0.5, roughness: 0.1 }), 190);
   city.add(jets);
 
@@ -633,13 +618,22 @@ export async function createCity({ canvas, labels: labelElements = {}, small = f
   const trim = new THREE.Mesh(mergeGeometries(solid3d), solidGlass);
   trim.castShadow = trim.receiveShadow = true;
   city.add(trim);
+  city.add(
+    new THREE.Mesh(
+      mergeGeometries(neon),
+      new THREE.ShaderMaterial({
+        vertexShader: 'varying float k; void main() { k = smoothstep(-9.0, 9.0, position.x - position.z); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+        fragmentShader: 'varying float k; void main() { gl_FragColor = vec4(mix(vec3(0.95, 0.32, 1.9), vec3(0.3, 0.6, 1.9), k), 1.0); }',
+      }),
+    ),
+  );
   {
     const glow = new THREE.InstancedMesh(
       new THREE.CylinderGeometry(1, 1, 1, 16).translate(0, 0.5, 0),
       new THREE.ShaderMaterial({
         uniforms: { clock },
         vertexShader: 'varying float h; varying float own; void main() { h = position.y; own = instanceMatrix[3].x + instanceMatrix[3].z; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0); }',
-        fragmentShader: 'uniform float clock; varying float h; varying float own; void main() { vec3 c = mix(vec3(0.62, 0.22, 1.0), vec3(0.3, 0.5, 1.0), h); float pulse = smoothstep(0.16, 0.0, abs(fract(clock * 0.18 + own * 0.21) * 1.3 - h)); gl_FragColor = vec4(c * 1.25 + pulse * 0.9, 1.0); }',
+        fragmentShader: 'uniform float clock; varying float h; varying float own; void main() { vec3 c = mix(vec3(0.62, 0.22, 1.0), vec3(0.3, 0.5, 1.0), h); float pulse = smoothstep(0.16, 0.0, abs(fract(clock * 0.2 + own * 0.21) * 1.3 - h)); gl_FragColor = vec4(c * 1.7 + pulse * 1.3, 1.0); }',
       }),
       cores.length,
     );
@@ -653,19 +647,20 @@ export async function createCity({ canvas, labels: labelElements = {}, small = f
     city.add(glow);
   }
 
-  // the shadow the island drops on the page
+  // the light the island throws below itself
   let floor;
   {
     const c = document.createElement('canvas');
     c.width = c.height = 256;
     const g = c.getContext('2d');
     const grad = g.createRadialGradient(128, 128, 0, 128, 128, 128);
-    grad.addColorStop(0, 'rgba(66,40,160,0.5)');
-    grad.addColorStop(0.55, 'rgba(66,40,160,0.2)');
-    grad.addColorStop(1, 'rgba(66,40,160,0)');
+    grad.addColorStop(0, 'rgba(120,70,255,0.62)');
+    grad.addColorStop(0.5, 'rgba(84,56,240,0.2)');
+    grad.addColorStop(0.78, 'rgba(70,46,230,0.05)');
+    grad.addColorStop(1, 'rgba(66,40,220,0)');
     g.fillStyle = grad;
     g.fillRect(0, 0, 256, 256);
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(24, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(28, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
     m.position.y = -5;
     scene.add(m);
     floor = m;
@@ -673,281 +668,76 @@ export async function createCity({ canvas, labels: labelElements = {}, small = f
 
   // ---------------------------------------------------------------- one moment
 
-  const labels = anchors.map(({ slug, at, rim }) => ({ slug, el: labelElements[slug], at, rim, seen: 1 }));
   const p = new THREE.Vector3();
   const q = new THREE.Vector3();
   const dummy = new THREE.Object3D();
   const wrap = (k) => ((k % 1) + 1) % 1;
+  /** An angle that has gone round `n` whole times when the film starts again. */
+  const turns = (t, n) => (t / LOOP) * TAU * n;
   const ride = (m, curve, k, y, side = 0) => {
     curve.getPointAt(wrap(k), p);
     curve.getTangentAt(wrap(k), q);
     m.position.set(p.x + q.z * side, y, p.z - q.x * side);
     m.rotation.y = Math.atan2(q.x, q.z);
   };
-  let count = 0;
+  const length = rail.getLength();
   function move(t) {
     clock.value = t;
-    const length = rail.getLength();
-    train.forEach((g, i) => ride(g, rail, 0.93 - t * 0.022 - (i * 1.1) / length, RAIL_Y + 0.05));
+    const k = t / LOOP;
+    train.forEach((g, i) => ride(g, rail, 0.93 - k / 2 - (i < 5 ? 0 : 0.5) - ((i % 5) * 1.1) / length, RAIL_Y + 0.05));
+    // Everyone keeps left, as they do in Malaysia.
     for (const { m, way, from, cross } of cars) {
-      if (!cross) ride(m, street, from + t * 0.012 * way, 0.03, way * 0.17);
-      else {
-        const s = lerp(-ROAD, ROAD, wrap(from * 2 + t * 0.03 * way));
-        m.position.set(cross === 'x' ? s : 3.3 + way * 0.17, 0.03, cross === 'x' ? 4.1 - way * 0.17 : s);
-        m.rotation.y = cross === 'x' ? Math.PI / 2 : 0;
+      if (!cross) {
+        ride(m, street, (from + k / 4) * way, 0.03, way * 0.17);
+        if (way < 0) m.rotation.y += Math.PI;
+      } else {
+        const s = wrap(from * 2 + k);
+        const at = lerp(-ROAD, ROAD, s) * way;
+        m.position.set(cross === 'x' ? at : 3.3 + way * 0.17, 0.03, cross === 'x' ? 4.1 - way * 0.17 : at);
+        m.rotation.y = (cross === 'x' ? Math.PI / 2 : 0) + (way < 0 ? Math.PI : 0);
+        m.scale.setScalar(clamp(Math.min(s, 1 - s) * 14, 0.001));
       }
     }
-    for (const { m, way, phase } of gears) m.rotation.z = t * 0.5 * way + phase;
+    for (const { m, way, teeth, phase } of gears) m.rotation.z = (turns(t, 20) / teeth) * Math.sign(way) + phase;
     waves.forEach((m, i) => {
-      const k = (t * 0.35 + i / 3) % 1;
+      const w = (k * 7 + i / 3) % 1;
       m.position.set(mast.x, 7.1, mast.z);
-      m.scale.setScalar(0.25 + k * 1.75);
-      m.material.opacity = (1 - k) * 0.75;
+      m.scale.setScalar(0.25 + w * 1.75);
+      m.material.opacity = 1 - w;
     });
     for (let i = 0; i < jets.count; i++) {
       const a = (Math.floor(i / 19) / 10) * TAU;
-      const k = ((i % 19) / 19 + t * 0.55) % 1;
+      const w = ((i % 19) / 19 + k * 11) % 1;
       const middle = i < 38;
       const reach = middle ? 0.06 : 0.62;
       const high = middle ? 1.5 : 0.75;
-      dummy.position.set(LAKE.x + Math.cos(a) * reach * (1 - k) * 1.2, 0.05 + high * 4 * k * (1 - k), LAKE.z + Math.sin(a) * reach * (1 - k) * 1.2);
-      dummy.scale.setScalar(0.55 + Math.sin(k * Math.PI) * 0.6);
+      dummy.position.set(LAKE.x + Math.cos(a) * reach * (1 - w) * 1.2, 0.05 + high * 4 * w * (1 - w), LAKE.z + Math.sin(a) * reach * (1 - w) * 1.2);
+      dummy.scale.setScalar(0.55 + Math.sin(w * Math.PI) * 0.6);
       dummy.updateMatrix();
       jets.setMatrixAt(i, dummy.matrix);
     }
     jets.instanceMatrix.needsUpdate = true;
-    clouds.forEach(({ m, x, z }, i) => m.position.set(x + Math.sin(t * 0.12 + i * 2) * 0.8, m.position.y, z + Math.cos(t * 0.1 + i) * 0.5));
-    if (count++ % 4 === 0) paintSign(t);
-  }
-
-  // ---------------------------------------------------------------- the view
-
-  const HOME = { at: new THREE.Vector3(0, 2.45, 0), yaw: Math.PI / 4, pitch: 0.47 };
-  let width = 1;
-  let height = 1;
-  let far = 68;
-  const view = { at: HOME.at.clone(), far, yaw: HOME.yaw, pitch: HOME.pitch };
-  const aim = new THREE.Vector3();
-  const hand = { yaw: 0, pitch: 0, spin: 0 };
-  let chosen = null;
-  let hovered = null;
-
-  function resize() {
-    const box = canvas.parentElement.getBoundingClientRect();
-    if (!box.width || !box.height) return;
-    width = box.width;
-    height = box.height;
-    camera.aspect = width / height;
-    // the island's widest side always fits, and so do the labels above and below it
-    const before = far;
-    far = Math.max(68, 78 / camera.aspect);
-    view.far *= far / before;
-    renderer.setSize(width, height, false);
-  }
-
-  /** Puts the camera where it should be; `ease` is how much of the way to go. */
-  function look(t, ease) {
-    const target = anchors.find((a) => a.slug === chosen);
-    const sway = target ? 0 : Math.sin(t * 0.22) * 0.16;
-    // On a phone the card covers the lower half, so the building is lifted above it.
-    aim.copy(target ? target.look : HOME.at);
-    if (target && camera.aspect < 1) aim.y -= target.near * 0.12;
-    view.at.lerp(aim, ease);
-    view.far = lerp(view.far, target ? target.near * Math.max(1, 1.15 / camera.aspect) : far, ease);
-    view.yaw = lerp(view.yaw, HOME.yaw + hand.yaw + sway, Math.min(1, ease * 2.4));
-    view.pitch = lerp(view.pitch, HOME.pitch + hand.pitch, Math.min(1, ease * 2.4));
-    // the island seems to float, though it is the camera that bobs: its shadows are fixed
-    const bob = Math.sin(t * 0.6) * 0.12;
+    clouds.forEach(({ m, x, z }, i) => m.position.set(x + Math.sin(turns(t, 1) + i * 2) * 0.6, m.position.y, z + Math.cos(turns(t, 1) + i) * 0.4));
+    paintSign(turns(t, 5) / 1.6);
+    // A slow look from side to side, while the island seems to float.
+    const yaw = Math.PI / 4 + Math.sin(turns(t, 1)) * 0.3;
+    const pitch = 0.47 + Math.sin(turns(t, 1) + 1.2) * 0.035;
+    const bob = Math.sin(turns(t, 2)) * 0.1;
     floor.position.y = -5 - bob;
-    p.copy(view.at);
-    p.y -= bob;
-    camera.position.set(Math.sin(view.yaw) * Math.cos(view.pitch), Math.sin(view.pitch), Math.cos(view.yaw) * Math.cos(view.pitch)).multiplyScalar(view.far).add(p);
+    p.set(0, 2.45 - bob, 0);
+    camera.position.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(70).add(p);
     camera.lookAt(p);
-    camera.updateProjectionMatrix();
-    camera.updateMatrixWorld();
   }
 
-  function placeLabels(step) {
-    for (const label of labels) {
-      const { el, at, rim, slug } = label;
-      if (!el) continue;
-      // Low buildings are named below the rim, and only while that side faces us.
-      if (rim) {
-        const facing = (rim.x * Math.sin(view.yaw) + rim.z * Math.cos(view.yaw)) / Math.hypot(rim.x, rim.z);
-        label.seen = clamp(label.seen + (facing > 0.12 ? step : -step) * 4);
-      }
-      p.copy(rim ?? at).project(camera);
-      const half = el.offsetWidth / 2 + 6;
-      const x = clamp(((p.x + 1) / 2) * width, half, width - half);
-      const y = ((1 - p.y) / 2) * height;
-      el.style.left = el.style.top = '0';
-      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, ${rim ? 0 : -100}%)`;
-      el.style.opacity = chosen ? 0 : label.seen;
-      el.style.visibility = chosen || !label.seen ? 'hidden' : 'visible';
-      el.dataset.lit = hovered === slug;
-    }
-  }
-
-  // ---------------------------------------------------------------- hands
-
-  const ray = new THREE.Raycaster();
-  const pointer = new THREE.Vector2();
-  const under = (e) => {
-    const box = canvas.getBoundingClientRect();
-    pointer.set(((e.clientX - box.left) / box.width) * 2 - 1, 1 - ((e.clientY - box.top) / box.height) * 2);
-    ray.setFromCamera(pointer, camera);
-    return ray.intersectObjects(hits)[0]?.object.userData.slug ?? null;
-  };
-  let grip = null;
-  const down = (e) => {
-    if (e.button) return;
-    grip = { id: e.pointerId, x: e.clientX, y: e.clientY, far: 0 };
-    hand.spin = 0;
-    canvas.setPointerCapture(e.pointerId);
-  };
-  const drag = (e) => {
-    if (!grip) {
-      if (e.pointerType !== 'mouse') return;
-      const now = chosen ? null : under(e);
-      if (now !== hovered) onHover?.((hovered = now));
-      return;
-    }
-    if (e.pointerId !== grip.id) return;
-    const dx = e.clientX - grip.x;
-    const dy = e.clientY - grip.y;
-    grip.far += Math.abs(dx) + Math.abs(dy);
-    grip.x = e.clientX;
-    grip.y = e.clientY;
-    if (grip.far < 6) return;
-    const turn = (-dx / width) * 3.4;
-    hand.yaw += turn;
-    hand.spin = turn;
-    // On a touch screen up and down belong to the page.
-    if (e.pointerType === 'mouse') hand.pitch = clamp(hand.pitch + (dy / height) * 1.2, -0.22, 0.5);
-  };
-  const up = (e) => {
-    if (!grip || e.pointerId !== grip.id) return;
-    if (e.type === 'pointerup' && grip.far < 6) onPick?.(under(e));
-    grip = null;
-  };
-  const leave = () => {
-    if (hovered) onHover?.((hovered = null));
-  };
-  canvas.addEventListener('pointerdown', down);
-  canvas.addEventListener('pointermove', drag);
-  canvas.addEventListener('pointerup', up);
-  canvas.addEventListener('pointercancel', up);
-  canvas.addEventListener('pointerleave', leave);
-
-  // ---------------------------------------------------------------- running
-
-  let raf = 0;
-  let last = 0;
-  let time = 4;
-  let slow = 0;
-  let frames = 0;
-  let level = 0;
-  /** Gives up a little beauty at a time until the device keeps pace. */
-  function ease() {
-    if (++level > 4) return;
-    if (level === 1) renderer.setPixelRatio(Math.min(sharpest, 1.25));
-    else if (level === 2) {
-      // solid opal: no second pass to see through the glass
-      glass.transmission = 0;
-      glass.needsUpdate = true;
-    } else if (level === 3) renderer.setPixelRatio(0.9);
-    else {
-      stop();
-      onTired?.();
-      return;
-    }
-    renderer.setSize(width, height, false);
-  }
-  function frame(ms) {
-    raf = requestAnimationFrame(frame);
-    const gap = last ? ms - last : 16;
-    last = ms;
-    const step = Math.min(gap, 50) / 1000;
-    time += step;
-    if (gap < 1000 && ++frames > 6) {
-      slow += gap;
-      if (frames === 26) {
-        const average = slow / 20;
-        slow = 0;
-        frames = 0;
-        if (average > 36) ease();
-        if (average > 90) ease(); // far behind: two steps at once
-      }
-    }
-    if (!grip) {
-      hand.yaw += hand.spin;
-      hand.spin *= Math.exp(-step * 4);
-    }
-    move(time);
-    look(time, 1 - Math.exp(-step * 3.2));
-    renderer.render(scene, camera);
-    placeLabels(step);
-  }
-  function start() {
-    if (raf || level > 3) return;
-    last = 0;
-    frames = 0;
-    slow = 0;
-    raf = requestAnimationFrame(frame);
-  }
-  function stop() {
-    cancelAnimationFrame(raf);
-    raf = 0;
-  }
-  /** One exact moment, for the still picture. */
-  function draw(t) {
-    count = 0;
+  camera.aspect = width / height;
+  camera.updateProjectionMatrix();
+  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(width, height, { type: THREE.HalfFloatType, samples: 4 }));
+  composer.addPass(new RenderPass(scene, camera));
+  composer.addPass(new UnrealBloomPass(new THREE.Vector2(width / 2, height / 2), 0.42, 0.7, 0.55));
+  composer.addPass(new OutputPass());
+  await document.fonts.load('300 40px "Cormorant Garamond"', 'ae');
+  return (t) => {
     move(t);
-    look(0, 1);
-    renderer.render(scene, camera);
-    placeLabels(1);
-  }
-
-  await Promise.all(['300 40px "Cormorant Garamond"'].map((f) => document.fonts.load(f, 'ae')));
-  resize();
-  move(time);
-  look(0, 1);
-  // Shaders are prepared off to the side, so that the page never stops for them.
-  await renderer.compileAsync(scene, camera);
-  draw(time);
-
-  return {
-    start,
-    stop,
-    draw,
-    resize,
-    select(slug) {
-      chosen = slug;
-      hovered = null;
-      hand.spin = 0;
-    },
-    info: () => ({ level, triangles: renderer.info.render.triangles, calls: renderer.info.render.calls }),
-    dispose() {
-      stop();
-      // the names go back to where the stylesheet puts them, over the still picture
-      for (const { el } of labels) {
-        for (const name of ['left', 'top', 'transform', 'opacity', 'visibility']) el?.style.removeProperty(name);
-      }
-      canvas.removeEventListener('pointerdown', down);
-      canvas.removeEventListener('pointermove', drag);
-      canvas.removeEventListener('pointerup', up);
-      canvas.removeEventListener('pointercancel', up);
-      canvas.removeEventListener('pointerleave', leave);
-      scene.traverse((o) => {
-        o.geometry?.dispose();
-        for (const m of [o.material ?? []].flat()) {
-          m.map?.dispose();
-          m.dispose();
-        }
-      });
-      scene.environment?.dispose();
-      renderer.dispose();
-      renderer.forceContextLoss();
-    },
+    composer.render();
   };
 }

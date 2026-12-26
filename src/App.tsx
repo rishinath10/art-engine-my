@@ -22,7 +22,7 @@ function App() {
   return (
     <TransitionProvider>
       <div className="cursor-enabled relative">
-        <Preloader />
+        <Preloader night={isHub} />
         <CustomCursor />
         {!isHub && (
           <>

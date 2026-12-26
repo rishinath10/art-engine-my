@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Little KL at night</title>
+    <link rel="stylesheet" href="../../src/fonts.css" />
+    <style>
+      body { margin: 0; background: #000; overflow: hidden; }
+      canvas { display: block; }
+    </style>
+  </head>
+  <body>
+    <canvas></canvas>
+    <script type="module">
+      import { createCity, LOOP } from './city.js';
+      const canvas = document.querySelector('canvas');
+      const draw = await createCity(canvas, innerWidth, innerHeight);
+      window.LOOP = LOOP;
+      window.frame = (t) => {
+        draw(t);
+        return canvas.toDataURL('image/jpeg', 0.97);
+      };
+      if (!navigator.webdriver) requestAnimationFrame(function run(ms) { draw((ms / 1000) % LOOP); requestAnimationFrame(run); });
+      window.ready = true;
+    </script>
+  </body>
+</html>

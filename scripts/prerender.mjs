@@ -108,6 +108,7 @@ function writePage(path, { indexable = true } = {}) {
       /<meta\s+name="description"\s+content="[\s\S]*?"\s*\/?>/,
       `<meta name="description" content="${escape(meta.description)}" />`,
     )
+    .replace('name="theme-color" content="#F8F8FA"', path === '/' ? 'name="theme-color" content="#08051e"' : '$&')
     .replace('</head>', `${fontPreloads}${buildHead(path, meta, { indexable })}</head>`);
 
   return page;

@@ -24,6 +24,8 @@ export function Logo({ size, className = '' }: LogoProps) {
     <img
       src={logoLockup}
       alt="Art Engine My"
+      width={736}
+      height={352}
       style={size ? { width: size } : undefined}
       className={`h-auto select-none ${className}`}
       draggable={false}
