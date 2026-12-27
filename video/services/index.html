@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Service scenes</title>
+    <style>
+      body { margin: 0; background: #000; overflow: hidden; }
+      canvas { display: block; }
+    </style>
+  </head>
+  <body>
+    <canvas></canvas>
+    <script type="module">
+      import { createStage, LOOP } from './stage.js';
+      import { scenes } from './scenes.js';
+      // index.html?agents shows one of them
+      const canvas = document.querySelector('canvas');
+      const stage = createStage(canvas, innerWidth, innerHeight);
+      const { move, view } = scenes[location.search.slice(1) || 'transformation'](stage);
+      const draw = (t) => {
+        move((t / LOOP) % 1);
+        stage.draw((t / LOOP) % 1, view);
+      };
+      window.LOOP = LOOP;
+      window.frame = (t) => {
+        draw(t);
+        return canvas.toDataURL('image/jpeg', 0.97);
+      };
+      if (!navigator.webdriver) requestAnimationFrame(function run(ms) { draw(ms / 1000); requestAnimationFrame(run); });
+      window.ready = true;
+    </script>
+  </body>
+</html>

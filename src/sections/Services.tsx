@@ -1,6 +1,7 @@
 import { ArrowUpRight } from 'lucide-react';
 import { PageShell } from '../components/PageShell';
 import { Reveal } from '../components/Reveal';
+import { ServiceFilm } from '../components/ServiceFilm';
 import { ShopSection } from '../components/shop/ShopSection';
 import { services } from '../data/services';
 import { ToolMark } from '../components/ToolMark';
@@ -24,14 +25,7 @@ export function Services() {
         {services.map((service, i) => (
           <Reveal key={service.slug} delay={(i % 2) * 0.1} className="h-full">
             <article className="glass group flex h-full flex-col overflow-hidden rounded-[2.5rem]">
-              <div className="aspect-[16/10] overflow-hidden">
-                <img
-                  src={service.art}
-                  alt=""
-                  loading="lazy"
-                  className="h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-105"
-                />
-              </div>
+              <ServiceFilm slug={service.slug} />
 
               <div className="flex flex-1 flex-col p-8 md:p-10">
                 <h2 className="font-display text-[clamp(1.7rem,2.8vw,2.3rem)] font-light leading-tight text-navy">
