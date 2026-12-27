@@ -1,8 +1,8 @@
 /**
- * Films the small scenes for Services, Our Work and Insights.
+ * Films the small scenes for Services, Our Work, Insights and About.
  *
  *   node scenes/film.mjs shoot masters         draws every frame (needs `npm run preview`)
- *   node scenes/film.mjs cut masters 1         makes public/{services,work,insights}/*-1: the films and their first frames
+ *   node scenes/film.mjs cut masters 1         makes public/{services,work,insights,about}/*-1: the films and their first frames
  *
  * Add names at the end to do only some of them. The site lets browsers keep
  * these files for a year, so changed films need the next number.
@@ -35,6 +35,7 @@ const SCENES = {
   team: { file: 'insights/rise-of-agentic-ai-in-business' },
   cabinet: { file: 'insights/why-digitalization-matters-more-than-ever', begin: 2.2 },
   hourglass: { file: 'insights/creating-digital-experiences-that-last', begin: 2.6 },
+  engine: { file: 'about/art-engine', width: 960, height: 1200, begin: 6 },
 };
 const [job, masters, ...rest] = process.argv.slice(2);
 const number = job === 'cut' ? rest.shift() : null;
@@ -50,7 +51,7 @@ async function shoot() {
         executablePath: process.env.CHROMIUM,
         args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
       });
-      const page = await browser.newPage({ viewport: { width: 1200, height: SCENES[name].height ?? 900 } });
+      const page = await browser.newPage({ viewport: { width: SCENES[name].width ?? 1200, height: SCENES[name].height ?? 900 } });
       page.on('pageerror', (e) => {
         console.error(name, e.message);
         process.exit(1);

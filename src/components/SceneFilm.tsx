@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
  * plays a video. Its first frame is a picture; the film loads as it comes near
  * and runs only while it can be seen. Fills the box it is put in.
  */
-export function SceneFilm({ of, slug }: { of: 'services' | 'work' | 'insights'; slug: string }) {
+export function SceneFilm({ of, slug }: { of: 'services' | 'work' | 'insights' | 'about'; slug: string }) {
   const file = `/${of}/${slug}-1`;
   const frame = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);

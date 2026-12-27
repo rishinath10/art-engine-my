@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { PageShell } from '../components/PageShell';
 import { Reveal } from '../components/Reveal';
 import { mission, reasons, steps, story, values, vision } from '../data/about';
-import artEngine from '../assets/art/art-engine.webp';
+import { SceneFilm } from '../components/SceneFilm';
 import { monogram } from '../data/monogram';
 import { company, legal } from '../data/site';
 
@@ -128,11 +128,9 @@ export function About() {
         </div>
 
         <Reveal delay={0.15}>
-          <img
-            src={artEngine}
-            alt="An easel standing on gears, painted by a robotic arm"
-            className="aspect-[4/5] w-full rounded-[2.5rem] object-cover shadow-[0_50px_90px_-46px_rgba(17,25,54,0.5)]"
-          />
+          <div className="aspect-[4/5] w-full overflow-hidden rounded-[2.5rem] bg-[#08051e] shadow-[0_50px_90px_-46px_rgba(17,25,54,0.5)]">
+            <SceneFilm of="about" slug="art-engine" />
+          </div>
         </Reveal>
       </section>
 
