@@ -86,7 +86,8 @@ function invitation(s) {
   s.add(s.tube([[W / 2, H, 0.14], [0, H * 0.42, 0.14]], 0.014), s.neon(1.5), 0, 0, 0, letter);
   s.add(s.tube(s.plate(W + 0.02, H + 0.02, 0.05).getSpacedPoints(120).slice(0, -1).map((p) => [p.x, p.y + H / 2, 0.02]), 0.016, true), s.neon(1.5), 0, 0, 0, letter);
   const flap = s.group(0, H - 0.01, -0.03, letter);
-  flat([[-W / 2, 0], [W / 2, 0], [0, -H * 0.7]], s.solid('#a796ff', { glow: 0.1, side: THREE.DoubleSide }), 0, flap);
+  // matt, or its edge flashes for a moment as it turns
+  flat([[-W / 2, 0], [W / 2, 0], [0, -H * 0.7]], s.solid('#a796ff', { glow: 0.1, side: THREE.DoubleSide, clearcoat: 0, roughness: 0.6 }), 0, flap);
   const seal = s.group(0, -H * 0.62, 0.05, flap);
   s.add(new THREE.CylinderGeometry(0.26, 0.28, 0.08, 40).rotateX(Math.PI / 2), s.solid(VIOLET, { glow: 0.4 }), 0, 0, 0, seal);
   s.add(new THREE.ShapeGeometry(heart(THREE, 0.13)), s.light('#e2d8ff', 1.6), 0, -0.01, 0.05, seal);
