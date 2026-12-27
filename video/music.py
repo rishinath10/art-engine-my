@@ -276,6 +276,20 @@ strike(BOOM + BAR * 1.15, 0.5, 1.6, 4)
 put(bell(86, 5), BOOM + BAR * 1.15, 0.12, 0.2, 1.2)
 put(bell(81, 5), BOOM + BAR * 2.15, 0.1, -0.2, 1.2)
 
+# Air moves whenever the picture does (see cuts.js). The dice are put back
+# afterwards, so everything else sounds as it did.
+dice = rng.bit_generator.state
+for at in (PLAN, BUILD + BAR, BUILD + BAR * 2, GLOBE + BAR * 2.25):  # thrown: a rush into the beat
+    put(sweep(0.55, 220, 5200), at - 0.55, 0.3, send=0.2)
+    put(swoosh(0.5), at - 0.06, 0.2, send=0.35)
+for at, long, gain in ((GEAR, 1.1, 0.26), (SERVICES + BAR * 2, 0.8, 0.26), (SERVICES + BAR * 4, 0.8, 0.26), (GLOBE, 1.3, 0.3), (GLOBE + BAR * 1.25, 0.8, 0.28), (GLOBE + BAR * 3.25, 0.8, 0.28)):
+    put(swoosh(long), at - 0.08, gain, send=0.5)  # an edge of light passing
+    put(bell(98, 1.6), at + 0.05, 0.03, 0.3, 1.2)
+for i, at in enumerate((1.55, 3.9, 6.5)):  # the logo catches the light
+    for n, late in ((98, 0.45), (105, 0.62), (110, 0.8)):
+        put(bell(n, 2.2), BOOM + at + late, 0.035, 0.3 - i * 0.3, 1.3)
+rng.bit_generator.state = dice
+
 # ---------------------------------------------------------------- the mix
 
 # One enormous room around all of it, cut dead for the silence.

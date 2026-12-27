@@ -24,8 +24,9 @@ import { __iconNode as compass } from '../node_modules/lucide-react/dist/esm/ico
 import { __iconNode as cpu } from '../node_modules/lucide-react/dist/esm/icons/cpu.mjs';
 import { __iconNode as workflow } from '../node_modules/lucide-react/dist/esm/icons/workflow.mjs';
 import { monogram } from '../src/data/monogram.ts';
-import { GLOBE_LON_START, GLOBE_STEP, globeRows } from '../src/data/globe.ts';
+import { GLOBE_LON_START, GLOBE_STEP, globeRows } from './globe.ts';
 import { BAR, DURATION, SCENE as S, seats } from './timing.js';
+import { approach, cutShader, oldTime, setCut } from './cuts.js';
 
 const services = [
   { name: ['Digital', 'Transformation'], line: 'Ready for what comes next.', icon: refresh },
@@ -174,13 +175,7 @@ function glass(tint, extra = {}) {
       .replace(
         '#include <opaque_fragment>',
         `float grazing = 1.0 - clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0);
-         #ifdef USE_COLOR
-           vec3 edgeTint = vColor.rgb;
-           grazing = pow(grazing, 0.55);
-         #else
-           vec3 edgeTint = rim;
-         #endif
-         outgoingLight = outgoingLight * 0.9 + edgeTint * (pow(grazing, 2.0) * (0.75 + charge) + 0.02 + charge * 0.06);
+         outgoingLight = outgoingLight * 0.9 + rim * (pow(grazing, 2.0) * (0.75 + charge) + 0.02 + charge * 0.06);
          #include <opaque_fragment>`,
       );
   };
@@ -751,96 +746,6 @@ const halo = trails(
   }),
 );
 
-// ---------------------------------------------------------------- Kuala Lumpur
-
-/**
- * The city in thin lines of light, a watermark behind the logo. Buildings are
- * drawn from half widths and heights, as parts of their full height.
- */
-const skyline = (() => {
-  const list = [];
-  const ground = tall ? -9.3 : -5;
-  const z = -1.6;
-  const line = (x, h, points, over = {}) =>
-    list.push({
-      points: points.map(([px, py]) => v3(x + px * h, ground + py * h, z)),
-      r: 0.011,
-      start: S.boom + 0.55 + Math.abs(x) * 0.05 + rnd(0, 0.35),
-      over: 1.5,
-      tail: 0.45,
-      stay: 0.5,
-      color: mixed(clamp(x / (tall ? 9 : 16) + 0.5)),
-      ...over,
-    });
-  /** Both sides of a building from its steps: [half width, height]. */
-  const outlineOf = (x, h, steps, over) => {
-    const right = steps.map(([w, y]) => [w, y]);
-    line(x, h, [...right.map(([w, y]) => [-w, y]), ...right.reverse()], over);
-  };
-  const floors = (x, h, levels) => {
-    for (const [w, y] of levels) line(x, h, [[-w, y], [w, y]], { r: 0.007, stay: 0.2, gain: 0.8 });
-  };
-
-  // The Petronas Towers, with the bridge between them.
-  const twins = (x, h) => {
-    const apart = 0.155;
-    for (const side of [-1, 1]) {
-      const at = x + side * apart * h;
-      outlineOf(at, h, [[0.084, 0], [0.084, 0.56], [0.074, 0.57], [0.074, 0.68], [0.061, 0.69], [0.061, 0.76], [0.045, 0.77], [0.045, 0.82], [0.026, 0.83], [0.02, 0.87], [0.007, 0.885], [0.004, 1]]);
-      floors(at, h, [0.08, 0.16, 0.24, 0.32, 0.4, 0.48, 0.56].map((y) => [0.084, y]).concat([[0.074, 0.625], [0.074, 0.68], [0.061, 0.725], [0.061, 0.76], [0.045, 0.795], [0.026, 0.83]]));
-      line(at, h, [[-0.03, 0], [-0.03, 0.56]], { r: 0.006, stay: 0.16 });
-      line(at, h, [[0.03, 0], [0.03, 0.56]], { r: 0.006, stay: 0.16 });
-      // the shorter round annex on the outer side
-      line(at, h, [[side * 0.084, 0.36], [side * 0.135, 0.36], [side * 0.135, 0]]);
-    }
-    const inner = apart - 0.084;
-    line(x, h, [[-inner, 0.385], [inner, 0.385]]);
-    line(x, h, [[-inner, 0.405], [inner, 0.405]]);
-    line(x, h, [[-inner, 0.27], [0, 0.385], [inner, 0.27]]);
-  };
-  // KL Tower: a slim stem, a round head and a mast.
-  const klTower = (x, h) => {
-    outlineOf(x, h, [[0.05, 0], [0.024, 0.05], [0.017, 0.6], [0.03, 0.625], [0.075, 0.665], [0.082, 0.69], [0.074, 0.715], [0.05, 0.735], [0.034, 0.76], [0.012, 0.775], [0.009, 0.88], [0.004, 0.89], [0.003, 1]]);
-    floors(x, h, [[0.075, 0.665], [0.082, 0.69], [0.074, 0.715]]);
-  };
-  // Merdeka 118: folded glass, and a spire off to one side.
-  const merdeka = (x, h) => {
-    line(x, h, [[-0.13, 0], [-0.118, 0.3], [-0.1, 0.55], [-0.085, 0.7], [-0.03, 0.765], [0.022, 0.8], [0.036, 1], [0.05, 0.79], [0.082, 0.72], [0.1, 0.5], [0.118, 0.25], [0.13, 0]]);
-    for (const fold of [
-      [[-0.05, 0], [-0.118, 0.3], [-0.02, 0.5], [-0.085, 0.7], [0.022, 0.8]],
-      [[-0.05, 0], [0.04, 0.27], [-0.02, 0.5], [0.05, 0.79]],
-      [[0.07, 0], [0.04, 0.27], [0.1, 0.5], [0.05, 0.79]],
-    ]) line(x, h, fold, { r: 0.007, stay: 0.22 });
-  };
-  // The Exchange 106: a plain tower with a lit crown.
-  const exchange = (x, h) => {
-    outlineOf(x, h, [[0.085, 0], [0.085, 0.88], [0.07, 0.9], [0.07, 1]]);
-    floors(x, h, [[0.085, 0.88], [0.07, 0.94]]);
-    line(x, h, [[0, 0], [0, 0.88]], { r: 0.006, stay: 0.16 });
-  };
-
-  if (tall) {
-    twins(-2.75, 6.8);
-    klTower(0.35, 4.4);
-    exchange(1.75, 3.7);
-    merdeka(3.6, 7.4);
-  } else {
-    twins(-6.6, 6.8);
-    klTower(5.45, 5.4);
-    merdeka(7.2, 8);
-  }
-  // The rest of the city: low roofs from edge to edge.
-  const roofs = [];
-  for (let x = tall ? -5.4 : -9; x < (tall ? 5.4 : 9); ) {
-    const w = rnd(0.22, 0.6);
-    const h = (tall ? 1.2 : 0.85) + rnd(0.25, 1) * (tall ? 1.15 : lerp(0.4, 1.5, clamp((Math.abs(x) - 3) / 2)));
-    roofs.push([x, h], [x + w, h]);
-    x += w;
-  }
-  line(0, 1, roofs, { start: S.boom + 0.5, over: 2, tail: 0.3, stay: 0.26, r: 0.009 });
-  return trails(list);
-})();
-
 // ---------------------------------------------------------------- the globe
 
 const GLOBE = 2.15;
@@ -939,89 +844,58 @@ globe.add(routes, traffic);
 
 // ---------------------------------------------------------------- the logo
 
-/**
- * Rounds the flat letters like poured glass: each point rises by how far it is
- * from the nearest edge, and the slope of that rise becomes a normal map.
- */
-function pillow() {
-  const w = 1532;
-  const h = Math.round((w * monogram.height) / monogram.width);
-  const c = document.createElement('canvas');
-  c.width = w;
-  c.height = h;
-  const g = c.getContext('2d', { willReadFrequently: true });
-  g.scale(w / monogram.width, w / monogram.width);
-  g.fill(new Path2D(monogram.path));
-  const mask = g.getImageData(0, 0, w, h).data;
-  // Exact distance to the edge, a row pass then a column pass.
-  const far = 1e9;
-  const d = new Float32Array(w * h);
-  for (let i = 0; i < d.length; i++) d[i] = mask[i * 4 + 3] > 127 ? far : 0;
-  const pass = (n, at) => {
-    const f = new Float32Array(n);
-    const v = new Int32Array(n);
-    const z = new Float32Array(n + 1);
-    for (let i = 0; i < n; i++) f[i] = d[at(i)];
-    let k = 0;
-    z[0] = -Infinity;
-    z[1] = Infinity;
-    for (let q = 1; q < n; q++) {
-      let s;
-      do {
-        s = (f[q] + q * q - f[v[k]] - v[k] * v[k]) / (2 * q - 2 * v[k]);
-      } while (s <= z[k] && --k >= 0);
-      v[++k] = q;
-      z[k] = s;
-      z[k + 1] = Infinity;
-    }
-    for (let q = 0, j = 0; q < n; q++) {
-      while (z[j + 1] < q) j++;
-      d[at(q)] = (q - v[j]) ** 2 + f[v[j]];
-    }
-  };
-  for (let y = 0; y < h; y++) pass(w, (i) => y * w + i);
-  for (let x = 0; x < w; x++) pass(h, (i) => i * w + x);
-  const round = 58;
-  let rise = d.map((v) => {
-    const e = 1 - Math.min(Math.sqrt(v), round) / round;
-    return round * Math.sqrt(1 - e * e);
-  });
-  for (let n = 0; n < 3; n++) {
-    const soft = new Float32Array(rise);
-    for (let y = 1; y < h - 1; y++) {
-      for (let x = 1; x < w - 1; x++) {
-        const i = y * w + x;
-        soft[i] = (rise[i] * 2 + rise[i - 1] + rise[i + 1] + rise[i - w] + rise[i + w]) / 6;
-      }
-    }
-    rise = soft;
-  }
-  const map = new Uint8Array(w * h * 4);
-  for (let y = 1; y < h - 1; y++) {
-    for (let x = 1; x < w - 1; x++) {
-      const i = y * w + x;
-      const nx = clamp((rise[i - 1] - rise[i + 1]) / 2, -1.6, 1.6);
-      const ny = clamp((rise[i - w] - rise[i + w]) / 2, -1.6, 1.6);
-      const l = Math.hypot(nx, ny, 1);
-      map.set([(nx / l) * 127 + 128, (ny / l) * 127 + 128, (1 / l) * 127 + 128, 255], i * 4);
-    }
-  }
-  const t = new THREE.DataTexture(map, w, h);
-  t.magFilter = THREE.LinearFilter;
-  t.minFilter = THREE.LinearMipmapLinearFilter;
-  t.generateMipmaps = true;
-  t.anisotropy = 8;
-  t.needsUpdate = true;
-  return t;
-}
-
 const logo = new THREE.Group();
 /** Lifts the letters so that they and the name below them are centred as one. */
 const LOGO_LIFT = 0.38;
 logo.position.y = LOGO_LIFT;
 scene.add(logo);
 const LOGO_WIDTH = 4.4;
-const logoGlass = glass('#8a6cf4', { vertexColors: true, normalMap: pillow(), thickness: 0.8, dispersion: 5, envMapIntensity: 1.5 });
+/** How deep the letters are, in the drawing's own units. */
+const LOGO_DEPTH = 340;
+/** The light inside the letters: strong along their edges, fading towards the middle. */
+const edgeGlow = canvasTexture(1024, Math.round((1024 * monogram.height) / monogram.width), (g, w) => {
+  const path = new Path2D(monogram.path);
+  g.scale(w / monogram.width, w / monogram.width);
+  g.clip(path);
+  g.globalCompositeOperation = 'lighter';
+  for (let i = 1; i <= 40; i++) {
+    g.lineWidth = i ** 1.5 * 1.6;
+    g.strokeStyle = 'rgba(255,255,255,0.028)';
+    g.stroke(path);
+  }
+});
+edgeGlow.flipY = false;
+/** How far the tubes are lit, and where a surge of light is on its way across them. */
+const neon = { power: { value: 0 }, surge: { value: -9 }, glow: { value: edgeGlow } };
+const neonMaterial = (fragment, extra) =>
+  new THREE.ShaderMaterial({
+    uniforms: neon,
+    vertexColors: true,
+    vertexShader: `varying vec3 vColour; varying vec3 vNormal2; varying vec3 vEye; varying vec3 vSpot; varying vec2 vAt; varying float vFront;
+      void main() {
+        vColour = color; vSpot = position; vAt = uv; vFront = abs(normal.z);
+        vec4 seen = modelViewMatrix * vec4(position, 1.0);
+        vNormal2 = normalMatrix * normal; vEye = -seen.xyz;
+        gl_Position = projectionMatrix * seen;
+      }`,
+    fragmentShader: `uniform float power; uniform float surge; uniform sampler2D glow;
+      varying vec3 vColour; varying vec3 vNormal2; varying vec3 vEye; varying vec3 vSpot; varying vec2 vAt; varying float vFront;
+      void main() {
+        float passing = exp(-pow((vSpot.x + vSpot.y * 0.5 - surge) / 0.32, 2.0));
+        ${fragment}
+      }`,
+    ...extra,
+  });
+/** The tubes: white-hot down the middle, deep colour at their sides. */
+const tubeMaterial = neonMaterial(`
+        float facing = max(dot(normalize(vNormal2), normalize(vEye)), 0.0);
+        vec3 lit = mix(vColour * 1.15, vColour * 0.55 + vec3(0.72, 0.68, 0.82), smoothstep(0.62, 1.0, facing));
+        float depth = vSpot.z > 0.0 ? 1.0 : 0.38;
+        gl_FragColor = vec4(lit * depth * power * (1.0 + passing * 0.5) + vColour * 0.05, 1.0);`);
+/** The body behind them, dark, catching their light on its face and down its sides. */
+const bodyMaterial = neonMaterial(`
+        float near = vFront > 0.9 ? texture2D(glow, vAt).r * 0.55 : 0.18 + 0.75 * exp((abs(vSpot.z) - ${(((LOGO_DEPTH / 2) * LOGO_WIDTH) / monogram.width).toFixed(4)}) * 9.0);
+        gl_FragColor = vec4(vColour * (0.02 + near * 0.3 * power * (1.0 + passing * 0.5)), 1.0);`);
 const letters = new THREE.Group();
 let tracing;
 {
@@ -1042,15 +916,12 @@ let tracing;
     return clean;
   });
   const g = new THREE.ExtrudeGeometry(shapes, {
-    depth: 200,
-    bevelSize: 14,
-    bevelOffset: -10,
-    bevelThickness: 40,
-    bevelSegments: 5,
+    depth: LOGO_DEPTH,
+    bevelEnabled: false,
     curveSegments: 14,
   });
-  g.translate(-monogram.width / 2, -monogram.height / 2, -100);
-  // Lay the pillow map flat across the front of the letters.
+  g.translate(-monogram.width / 2, -monogram.height / 2, -LOGO_DEPTH / 2);
+  // Lay the glow flat across the front of the letters.
   for (let i = 0, at = g.attributes.position, uv = g.attributes.uv; i < uv.count; i++) {
     uv.setXY(i, at.getX(i) / monogram.width + 0.5, at.getY(i) / monogram.height + 0.5);
   }
@@ -1063,12 +934,27 @@ let tracing;
   const across = (x) => c.lerpColors(left, right, smooth(clamp(x / LOGO_WIDTH + 0.45)));
   for (let i = 0; i < p.count; i++) across(p.getX(i)).toArray(colours, i * 3);
   g.setAttribute('color', new THREE.BufferAttribute(colours, 3));
-  letters.add(new THREE.Mesh(g, logoGlass));
-  // Light draws every edge of the letters before the glass fills them.
+  letters.add(new THREE.Mesh(g, bodyMaterial));
+  // Tubes run along every edge, front and back.
   const contours = shapes.flatMap((s) => [s.getPoints(1), ...s.holes.map((h) => h.getPoints(1))]);
+  const tubes = contours.flatMap((contour) => {
+    let line = contour;
+    // Glass tube bends; it cannot turn a sharp corner.
+    for (let n = 0; n < 3; n++) line = line.map((q, i) => q.clone().multiplyScalar(2).add(line.at(i - 1)).add(line[(i + 1) % line.length]).divideScalar(4));
+    return [1, -1].map((side) => {
+      const points = line.map((q) => v3((q.x - monogram.width / 2) * k, (q.y - monogram.height / 2) * k, (side * LOGO_DEPTH * k) / 2));
+      const curve = new THREE.CatmullRomCurve3(points, true);
+      const tube = new THREE.TubeGeometry(curve, points.length * 2, 0.031, 10, true);
+      const paint = new Float32Array(tube.attributes.position.count * 3);
+      for (let i = 0; i < paint.length / 3; i++) across(tube.attributes.position.getX(i)).toArray(paint, i * 3);
+      return tube.setAttribute('color', new THREE.BufferAttribute(paint, 3));
+    });
+  });
+  letters.add(new THREE.Mesh(mergeGeometries(tubes), tubeMaterial));
+  // Light draws the edges first, then the tubes strike.
   tracing = trails(
     contours.flatMap((contour) => {
-      const points = contour.map((q) => v3((q.x - monogram.width / 2) * k, (q.y - monogram.height / 2) * k, 145 * k));
+      const points = contour.map((q) => v3((q.x - monogram.width / 2) * k, (q.y - monogram.height / 2) * k, (LOGO_DEPTH / 2) * k));
       const colour = across(points[0].x).clone();
       return [0, 1].map((n) => ({
         points: n ? points.map((q) => q.clone().setZ(-q.z)) : points,
@@ -1086,6 +972,9 @@ let tracing;
   );
   logo.add(letters, tracing);
 }
+
+/** When each surge of light sets off across the letters. */
+const SURGES = [1.55, 3.9, 6.5].map((s) => S.boom + s);
 
 // ---------------------------------------------------------------- the words
 
@@ -1173,9 +1062,20 @@ const shots = [
   [S.boom, [0.9, -0.5, 9], [0, 0, 17], [0, 0, 0], { fov: 30, x: 0.5, wide: 1.95, settle: true }],
 ];
 let aim = 10;
-function setCamera(t) {
+const shotAt = (t) => {
   let i = 0;
   while (i < shots.length - 1 && t >= shots[i + 1][0]) i++;
+  return i;
+};
+/** Where on the frame a shot puts its subject, from the top left. */
+const placed = (o) => [tall ? 0.5 : (o.x ?? 0.66), tall ? (o.tallY ?? (o.x === 0.5 ? 0.5 : 0.67)) : (o.y ?? 0.5)];
+/** The same, from the bottom left, as shaders count. */
+const subject = (t) => {
+  const [x, y] = placed(shots[shotAt(t)][4]);
+  return [x, 1 - y];
+};
+function setCamera(t) {
+  const i = shotAt(t);
   const [start, from, to, at, o] = shots[i];
   const end = shots[i + 1]?.[0] ?? DURATION;
   let k = ramp(t, start, end);
@@ -1186,6 +1086,7 @@ function setCamera(t) {
   camera.position.lerpVectors(get(from), get(to), k);
   if (o.settle) camera.position.z -= Math.max(0, t - start - 2.6) * 0.09;
   if (tall) camera.position.sub(target).multiplyScalar(o.wide ?? 1.6).add(target);
+  camera.position.sub(target).multiplyScalar(approach(t)).add(target);
   // Every hit knocks the camera a little.
   let knock = 0;
   for (const [when, force] of hits) knock += since(t, when, 9) * force;
@@ -1194,13 +1095,13 @@ function setCamera(t) {
   camera.up.set(Math.sin((o.roll ?? 0) * RAD), Math.cos((o.roll ?? 0) * RAD), 0);
   camera.fov = o.fov;
   camera.lookAt(target);
-  const x = tall ? 0.5 : (o.x ?? 0.66);
-  const y = tall ? (o.tallY ?? (o.x === 0.5 ? 0.5 : 0.67)) : (o.y ?? 0.5);
+  const [x, y] = placed(o);
   camera.setViewOffset(W, H, (0.5 - x) * W, (0.5 - y) * H, W, H);
   camera.updateMatrixWorld();
   aim = camera.position.distanceTo(target);
   lens.uniforms.focus.value = aim;
-  lens.uniforms.aperture.value = 0.0011 * (o.blur ?? 0.5);
+  // The finished logo is sharp all over.
+  lens.uniforms.aperture.value = 0.0011 * (o.blur ?? 0.5) * (1 - ease(t, S.boom + 0.9, S.boom + 2));
   lens.uniforms.maxblur.value = 0.011;
   return t - start;
 }
@@ -1267,9 +1168,26 @@ const grade = new ShaderPass({
       gl_FragColor = vec4(k, 1.0);
     }`,
 });
-composer.addPass(new RenderPass(scene, camera));
-composer.addPass(lens);
-composer.addPass(new Lights());
+/** A reflection too bright to store turns into a hole with a green halo. This keeps every light within reach. */
+const tame = () =>
+  new ShaderPass({
+    uniforms: { tDiffuse: { value: null } },
+    vertexShader: 'varying vec2 v; void main() { v = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: `varying vec2 v; uniform sampler2D tDiffuse;
+      float keep(float x) { return isnan(x) || isinf(x) ? 12.0 : clamp(x, 0.0, 12.0); }
+      void main() { vec3 k = texture2D(tDiffuse, v).rgb; gl_FragColor = vec4(keep(k.r), keep(k.g), keep(k.b), 1.0); }`,
+  });
+/** Draws the shot being left, while a wipe passes over it. */
+const before = new EffectComposer(renderer, target.clone());
+before.renderToScreen = false;
+const cut = new ShaderPass(cutShader);
+for (const c of [composer, before]) {
+  c.addPass(new RenderPass(scene, camera));
+  c.addPass(tame());
+  c.addPass(lens);
+  c.addPass(new Lights());
+}
+composer.addPass(cut);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 composer.addPass(grade);
@@ -1280,7 +1198,8 @@ const q1 = new THREE.Quaternion();
 const q2 = new THREE.Quaternion();
 const TINY = 0.0001;
 
-function draw(t) {
+/** Puts everything where it is at time t. The words keep the film's own time, `clock`. */
+function pose(t, clock = t) {
   const opened = ease(t, S.globe - 0.2, S.globe + BAR * 0.5);
   const fallen = ramp(t, S.fall, S.boom - BAR * 0.45) ** 3;
   const beatGlow = Math.exp(-((t / (BAR / 4)) % 1) * 3.2);
@@ -1318,7 +1237,7 @@ function draw(t) {
     p.gear.rotation.z = p.angle + Math.PI - TAU / TEETH.planet / 2 - (spun * TEETH.sun) / TEETH.planet;
     p.face.rotation.z = -engine.rotation.z * (t < p.seatAt - 0.2 ? 0 : 1);
     const at = S.services + i * BAR;
-    const on = t < at ? 0 : Math.min(1, (t - at) / 0.12);
+    const on = ramp(t, at - 0.1, at);
     const now = on && active === i ? 1 : 0;
     const strike = since(t, at, 3.4);
     p.lit.material.opacity = on;
@@ -1360,9 +1279,6 @@ function draw(t) {
   orbits.set(t, t < S.boom ? running * (1 - fallen) * lerp(0.62, 0.9, opened) + woken : 0);
   halo.scale.setScalar(lerp(1.9, 1, out(ramp(t, S.boom + 0.4, S.boom + 3))));
   halo.set(t, ease(t, S.boom + 0.6, S.boom + 2.4) * 0.8);
-
-  // The city glows for a few seconds, then stays as a watermark behind the words.
-  skyline.set(t, t < S.boom ? 0 : lerp(1, tall ? 0.24 : 0.36, ease(t, S.boom + 3.2, S.boom + 4.6)));
 
   // The idea travels, then sits at the heart of everything.
   const u = travelled(t);
@@ -1413,6 +1329,8 @@ function draw(t) {
   haze[0].material.opacity = 0.05 + 0.2 * running + woken * 0.35 + boom * 0.5 + 0.1 * ramp(t, S.plan, S.build);
   haze[1].material.opacity = 0.04 + 0.17 * running + woken * 0.3 + boom * 0.4 + 0.08 * ramp(t, S.plan, S.build);
   if (t > S.boom - BAR * 0.5 && t < S.boom) for (const h of haze) h.material.opacity = 0;
+  // Darker air behind the logo lets the letters shine.
+  if (t > S.boom) for (const h of haze) h.material.opacity *= lerp(1, 0.6, ease(t, S.boom + 0.8, S.boom + 2.4));
 
   // For the logo the glows move in behind their own letters: purple left, blue right.
   haze[0].position.set(...(t < S.boom ? [3.4, 1.6] : [-2.4, 0]), -6);
@@ -1423,16 +1341,25 @@ function draw(t) {
   const born = out(ramp(t, S.boom + 0.75, S.boom + 2.1));
   letters.visible = born > 0;
   letters.scale.set(1, 1, Math.max(TINY, born));
-  logoGlass.userData.charge.value = born * 0.45 + since(t, S.boom + 0.8, 1.4) * 2.2 * ramp(t, S.boom + 0.75, S.boom + 0.95);
-  tracing.set(t, lerp(1.2, 0.75, born));
-  logo.rotation.y = (1 - out(ramp(t, S.boom, S.boom + 3))) * -0.75 + Math.sin((t - S.boom) * 0.7) * 0.07;
-  logo.rotation.x = (1 - out(ramp(t, S.boom, S.boom + 3))) * 0.3;
+  tracing.set(t, 1.2 * (1 - born));
+  // The tubes stutter, catch, and then hum along with the music.
+  const strike = ramp(t, S.boom + 0.8, S.boom + 1.5);
+  const stutter = strike > 0 && strike < 1 && Math.sin(t * 61) + Math.sin(t * 97) < 0.35 ? 0.25 : 1;
+  neon.power.value = smooth(strike) * stutter * (0.94 + beatGlow * 0.12);
+  neon.surge.value = -9;
+  for (const at of SURGES) if (t > at && t < at + 1.3) neon.surge.value = lerp(-3.4, 3.6, ramp(t, at, at + 1.3));
+  logo.rotation.y = (1 - out(ramp(t, S.boom, S.boom + 3))) * -0.75 + Math.cos((t - S.boom) * 0.62) * -0.36;
+  logo.rotation.x = (1 - out(ramp(t, S.boom, S.boom + 3))) * 0.3 + 0.12 * ease(t, S.boom + 0.8, S.boom + 3);
+  // Less haze once the letters are whole, so that every tube stays crisp.
+  const clear = ease(t, S.boom + 0.9, S.boom + 2);
+  bloom.strength = lerp(0.7, 0.36, clear);
+  bloom.threshold = lerp(0.42, 0.3, clear);
 
-  setWords(t);
+  setWords(clock);
   const into = setCamera(t);
   frameSize.value.set(W, H);
   grade.uniforms.split.value = Math.exp(-into * 11) * (t > S.build ? 0.4 : 0) + since(t, S.boom, 3) * 1.4 + since(t, S.start, 5);
-  grade.uniforms.flash.value = since(t, S.start, 7) * 0.5 + since(t, S.globe, 6) * 0.85 + since(t, S.boom, 4.5) * 0.95;
+  grade.uniforms.flash.value = since(t, S.start, 7) * 0.5 + since(t, S.globe, 6) * 0.25 + since(t, S.boom, 4.5) * 0.95;
   grade.uniforms.black.value = 1 - ramp(t, 0, 0.3) + ramp(t, DURATION - 0.7, DURATION - 0.05);
   // Tall frames have no empty side, so the picture itself dims behind the words.
   grade.uniforms.quiet.value = quiet.value;
@@ -1456,6 +1383,17 @@ function draw(t) {
   }
   document.getElementById('words').style.opacity = 1 - grade.uniforms.black.value;
   if (grade.uniforms.black.value > 0 && t > S.boom) mark.style.opacity = 1 - grade.uniforms.black.value;
+}
+
+function draw(t) {
+  const old = oldTime(t);
+  if (old) pose(old.time, t);
+  if (old?.both) {
+    before.render();
+    cut.uniforms.old.value = before.readBuffer.texture;
+  }
+  if (!old || old.both) pose(t);
+  setCut(cut, t, subject);
   composer.render();
 }
 

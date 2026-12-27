@@ -3,7 +3,7 @@
  *
  *   node render.mjs wide out.mp4        1920 x 1080
  *   node render.mjs tall out.mp4        1080 x 1920
- *   add --from 49.2 to film only from that moment on
+ *   add --from 49.2 or --to 49.2 to film only from, or up to, that moment
  *   add --size 960 for a small, quick draft, --fps 15 for a rough one
  *
  * Needs the preview running (npx vite --config vite.config.js), Playwright, and ffmpeg.
@@ -25,7 +25,7 @@ const hands = option('--workers', 3);
 const short = Math.round((long * 9) / 32) * 2;
 const viewport = shape === 'tall' ? { width: short, height: long } : { width: long, height: short };
 const first = Math.round(option('--from', 0) * fps);
-const frames = Math.round(DURATION * fps) - first;
+const frames = Math.round(option('--to', DURATION) * fps) - first;
 
 const work = mkdtempSync(join(tmpdir(), 'film-'));
 const music = join(work, 'music.wav');
