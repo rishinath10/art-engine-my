@@ -285,9 +285,12 @@ for at in (PLAN, BUILD + BAR, BUILD + BAR * 2, GLOBE + BAR * 2.25):  # thrown: a
 for at, long, gain in ((GEAR, 1.1, 0.26), (SERVICES + BAR * 2, 0.8, 0.26), (SERVICES + BAR * 4, 0.8, 0.26), (GLOBE, 1.3, 0.3), (GLOBE + BAR * 1.25, 0.8, 0.28), (GLOBE + BAR * 3.25, 0.8, 0.28)):
     put(swoosh(long), at - 0.08, gain, send=0.5)  # an edge of light passing
     put(bell(98, 1.6), at + 0.05, 0.03, 0.3, 1.2)
-for i, at in enumerate((1.55, 3.9, 6.5)):  # the logo catches the light
+for i, at in enumerate((0.75, 3.1, 5.6)):  # a volley of light rushes in and lands in the logo
+    put(sweep(0.7, 200, 6500), BOOM + at - 0.7, 0.26, send=0.3)
+    if i:
+        strike(BOOM + at, 0.45, 1.2, 2.2, 0.5)
     for n, late in ((98, 0.45), (105, 0.62), (110, 0.8)):
-        put(bell(n, 2.2), BOOM + at + late, 0.035, 0.3 - i * 0.3, 1.3)
+        put(bell(n, 2.2), BOOM + at + late * 0.5, 0.035, 0.3 - i * 0.3, 1.3)
 rng.bit_generator.state = dice
 
 # ---------------------------------------------------------------- the mix

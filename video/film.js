@@ -235,9 +235,10 @@ function thread(points, r, closed = false) {
 
 /**
  * Light running along threads. Each has a bright head and a fading tail; `stay`
- * leaves a line behind it, `loop` sends it round again.
+ * leaves a line behind it, `loop` sends it round again, `melt` lets it fade out
+ * before its thread ends.
  */
-function trails(list, { free = true } = {}) {
+function trails(list, { free = true, melt = false } = {}) {
   const geometries = list.map(({ points, r = 0.014, closed, start = 0, over = 1, tail = 0.3, stay = 0, loop = 0, color = VIOLET, gain = 1 }) => {
     const g = thread(points, r, closed);
     const n = g.attributes.position.count;
@@ -277,7 +278,7 @@ function trails(list, { free = true } = {}) {
         float k = clamp(1.0 - d / vRun.z, 0.0, 1.0);
         float body = pow(k, 2.2);
         float head = pow(k, 26.0);
-        float glow = (max(body, vStay) + head * 2.2)${free ? ` * ${hush}` : ''};
+        float glow = (max(body, vStay) + head * 2.2)${free ? ` * ${hush}` : ''}${melt ? ' * (1.0 - smoothstep(0.8, 0.98, vAlong))' : ''};
         if (glow * power < 0.002) discard;
         gl_FragColor = vec4(mix(vPaint.rgb, vec3(0.92, 0.94, 1.0), head * 0.85) * glow * vPaint.a * power, 1.0);
       }`,
@@ -728,22 +729,55 @@ const dust = (() => {
   return material.uniforms;
 })();
 
-/** The full circle of light that ends up round the logo. */
-const halo = trails(
-  Array.from({ length: 26 }, (_, i) => {
-    const at = 3.95 + rnd(0, 0.62);
-    return {
-      points: circle(at, 160).map((p) => p.setZ(rnd(-0.02, 0.02) - 0.3)),
-      closed: true,
-      r: rnd(0.007, 0.017),
-      start: rnd(-9, 0),
-      over: rnd(3, 7),
-      tail: rnd(0.16, 0.5),
-      loop: 1,
-      color: mixed(i / 25),
-      gain: rnd(0.6, 1.5),
-    };
-  }),
+/**
+ * Two rivers of light that power the logo. They start beside the viewer, rush away
+ * past the camera, twist together and pour into the letters: purple from the left,
+ * blue from the right. In tall frames they fall from above instead, clear of the words.
+ */
+const riverLine = (side, turn, spread) => {
+  const from = tall ? v3(side * 3.4, 15, 13) : v3(side * 9, 3.4, 13);
+  const bend = tall ? v3(side * 3.6, 6.4, 2) : v3(side * 8.4, 2.6, 2);
+  const to = tall ? v3(side * 0.8, 0.6, -0.9) : v3(side * 0.9, 0.2, -0.9);
+  const spine = new THREE.QuadraticBezierCurve3(from, bend, to);
+  return Array.from({ length: 90 }, (_, i) => {
+    const u = i / 89;
+    const p = spine.getPoint(u);
+    const a = turn + side * u * 5.2;
+    const wide = spread * (0.13 + 2.7 * (1 - u) ** 1.5);
+    return p.add(v3(Math.cos(a) * wide * (tall ? 0.8 : 0.55), Math.sin(a) * wide, Math.sin(a * 0.7) * wide * 0.4));
+  });
+};
+const PURPLE = new THREE.Color('#a81fff');
+const DEEP = new THREE.Color('#1450ff');
+/** Always there: fine threads with light running along them. */
+const rivers = trails(
+  Array.from({ length: 64 }, (_, i) => ({
+    points: riverLine(i % 2 ? 1 : -1, rnd(0, TAU), rnd(0.25, 1)),
+    r: rnd(0.005, 0.016),
+    start: S.boom + 0.3 + rnd(-6, 0),
+    over: rnd(1.1, 2.6),
+    tail: rnd(0.3, 0.75),
+    loop: 1,
+    color: (i % 2 ? DEEP : PURPLE).clone().lerp(i % 2 ? PURPLE : DEEP, rnd(0, 0.3)),
+    gain: rnd(0.7, 1.9),
+  })),
+  { melt: true },
+);
+/** On the big moments a whole volley arrives at once, and the letters flare. */
+const SURGES = [0.75, 3.1, 5.6].map((s) => S.boom + s);
+const volleys = trails(
+  SURGES.flatMap((at) =>
+    Array.from({ length: 26 }, (_, i) => ({
+      points: riverLine(i % 2 ? 1 : -1, rnd(0, TAU), rnd(0.1, 0.9)),
+      r: rnd(0.012, 0.03),
+      start: at - 0.62 + rnd(-0.06, 0.1),
+      over: 0.85,
+      tail: rnd(0.35, 0.6),
+      color: i % 2 ? DEEP : PURPLE,
+      gain: rnd(1.5, 2.8),
+    })),
+  ),
+  { melt: true },
 );
 
 // ---------------------------------------------------------------- the globe
@@ -866,7 +900,7 @@ const edgeGlow = canvasTexture(1024, Math.round((1024 * monogram.height) / monog
 });
 edgeGlow.flipY = false;
 /** How far the tubes are lit, and where a surge of light is on its way across them. */
-const neon = { power: { value: 0 }, surge: { value: -9 }, glow: { value: edgeGlow } };
+const neon = { power: { value: 0 }, surge: { value: 9 }, glow: { value: edgeGlow } };
 const neonMaterial = (fragment, extra) =>
   new THREE.ShaderMaterial({
     uniforms: neon,
@@ -881,7 +915,7 @@ const neonMaterial = (fragment, extra) =>
     fragmentShader: `uniform float power; uniform float surge; uniform sampler2D glow;
       varying vec3 vColour; varying vec3 vNormal2; varying vec3 vEye; varying vec3 vSpot; varying vec2 vAt; varying float vFront;
       void main() {
-        float passing = exp(-pow((vSpot.x + vSpot.y * 0.5 - surge) / 0.32, 2.0));
+        float passing = exp(-pow((abs(vSpot.x) - surge) / 0.4, 2.0));
         ${fragment}
       }`,
     ...extra,
@@ -891,11 +925,11 @@ const tubeMaterial = neonMaterial(`
         float facing = max(dot(normalize(vNormal2), normalize(vEye)), 0.0);
         vec3 lit = vColour * mix(0.45, 1.0, smoothstep(0.35, 1.0, facing));
         float depth = vSpot.z > 0.0 ? 1.0 : 0.38;
-        gl_FragColor = vec4(lit * depth * power * (1.0 + passing * 0.5) + vColour * 0.05, 1.0);`);
+        gl_FragColor = vec4(lit * depth * power * (1.0 + passing * 0.7) + vColour * 0.05, 1.0);`);
 /** The body behind them, dark, catching their light on its face and down its sides. */
 const bodyMaterial = neonMaterial(`
         float near = vFront > 0.9 ? texture2D(glow, vAt).r * 0.55 : 0.18 + 0.75 * exp((abs(vSpot.z) - ${(((LOGO_DEPTH / 2) * LOGO_WIDTH) / monogram.width).toFixed(4)}) * 9.0);
-        gl_FragColor = vec4(vColour * (0.02 + near * 0.3 * power * (1.0 + passing * 0.5)), 1.0);`);
+        gl_FragColor = vec4(vColour * (0.02 + near * 0.3 * power * (1.0 + passing * 0.7)), 1.0);`);
 const letters = new THREE.Group();
 let tracing;
 {
@@ -973,8 +1007,6 @@ let tracing;
   logo.add(letters, tracing);
 }
 
-/** When each surge of light sets off across the letters. */
-const SURGES = [1.55, 3.9, 6.5].map((s) => S.boom + s);
 
 // ---------------------------------------------------------------- the words
 
@@ -1059,7 +1091,7 @@ const shots = [
   [S.globe + BAR * 2.25, [-4.4, 2.9, 6.6], [-3.6, 3.4, 6.9], [0, 0.4, 0.8], { fov: 36, x: 0.76, roll: 7, blur: 0.7, wide: 1.5 }],
   [S.globe + BAR * 3.25, [1.6, 2.6, 12.4], [-0.6, 2.2, 13.4], [0, 0, 0], { fov: 35, x: 0.73, blur: 0.3, wide: 1.55 }],
   [S.fall, [-0.6, 1.8, 12], [0, 0.2, 8.4], [0, 0, 0], { fov: 35, x: 0.5, y: 0.45, wide: 1.4 }],
-  [S.boom, [0.9, -0.5, 9], [0, 0, 17], [0, 0, 0], { fov: 30, x: 0.5, wide: 1.95, settle: true }],
+  [S.boom, [0.9, -0.5, 9], [0, 0, 17], [0, 0, 0], { fov: 30, x: 0.5, wide: 1.74, settle: true }],
 ];
 let aim = 10;
 const shotAt = (t) => {
@@ -1277,8 +1309,8 @@ function pose(t, clock = t) {
   orbits.rotation.copy(engine.rotation);
   orbits.scale.setScalar(Math.max(TINY, 1 - fallen));
   orbits.set(t, t < S.boom ? running * (1 - fallen) * lerp(0.62, 0.9, opened) + woken : 0);
-  halo.scale.setScalar(lerp(1.9, 1, out(ramp(t, S.boom + 0.4, S.boom + 3))));
-  halo.set(t, ease(t, S.boom + 0.6, S.boom + 2.4) * 0.8);
+  rivers.set(t, t < S.boom ? 0 : ease(t, S.boom + 0.25, S.boom + 1.1) * (0.8 + 0.5 * Math.max(...SURGES.map((at) => since(t, at, 2.2)))));
+  volleys.set(t, t < S.boom ? 0 : 1);
 
   // The idea travels, then sits at the heart of everything.
   const u = travelled(t);
@@ -1305,8 +1337,7 @@ function pose(t, clock = t) {
   gather.set(t, t < S.build + 1 ? 1 : 0);
   collapse.set(t, t > S.fall - 0.2 && t < S.boom ? 1 : 0);
   burst.set(t, t >= S.boom ? 1 : 0);
-  const waveAt = t >= S.boom ? S.boom : S.start;
-  const spread = out(ramp(t, waveAt, waveAt + 1.5));
+  const spread = out(ramp(t, S.start, S.start + 1.5));
   wave.visible = spread > 0 && spread < 1;
   wave.material.uniforms.k.value = spread;
 
@@ -1346,8 +1377,9 @@ function pose(t, clock = t) {
   const strike = ramp(t, S.boom + 0.8, S.boom + 1.5);
   const stutter = strike > 0 && strike < 1 && Math.sin(t * 61) + Math.sin(t * 97) < 0.35 ? 0.25 : 1;
   neon.power.value = smooth(strike) * stutter * (0.94 + beatGlow * 0.12);
-  neon.surge.value = -9;
-  for (const at of SURGES) if (t > at && t < at + 1.3) neon.surge.value = lerp(-3.4, 3.6, ramp(t, at, at + 1.3));
+  // Each volley lands at both ends of the letters and races through them to the middle.
+  neon.surge.value = Math.min(9, ...SURGES.map((at) => (t > at && t < at + 0.8 ? 3 * (1 - ramp(t, at, at + 0.8)) : 9)));
+  neon.power.value *= 1 + 0.35 * Math.max(...SURGES.map((at) => since(t, at, 3)));
   logo.rotation.y = (1 - out(ramp(t, S.boom, S.boom + 3))) * -0.75 + Math.cos((t - S.boom) * 0.62) * -0.36;
   logo.rotation.x = (1 - out(ramp(t, S.boom, S.boom + 3))) * 0.3 + 0.12 * ease(t, S.boom + 0.8, S.boom + 3);
   // Less haze once the letters are whole, so that every tube stays crisp.
