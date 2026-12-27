@@ -272,9 +272,8 @@ put(crash, BOOM, 0.2, send=0.6)
 put(strings((50, 57, 62, 66, 69, 74), BAR * 4, 0.4, 3.5, 3000), BOOM, 0.62, send=0.7)
 for i, n in enumerate((74, 78, 81, 86, 90, 93)):
     put(bell(n, 5), BOOM + 0.6 + i * BEAT / 2, 0.09, (i % 3 - 1) * 0.6, 1.2)
-strike(BOOM + BAR * 1.15, 0.5, 1.6, 4)
-put(bell(86, 5), BOOM + BAR * 1.15, 0.12, 0.2, 1.2)
-put(bell(81, 5), BOOM + BAR * 2.15, 0.1, -0.2, 1.2)
+put(bell(86, 5), BOOM + 3.15, 0.12, 0.2, 1.2)
+put(bell(81, 5), BOOM + 5.4, 0.1, -0.2, 1.2)
 
 # Air moves whenever the picture does (see cuts.js). The dice are put back
 # afterwards, so everything else sounds as it did.
@@ -285,12 +284,18 @@ for at in (PLAN, BUILD + BAR, BUILD + BAR * 2, GLOBE + BAR * 2.25):  # thrown: a
 for at, long, gain in ((GEAR, 1.1, 0.26), (SERVICES + BAR * 2, 0.8, 0.26), (SERVICES + BAR * 4, 0.8, 0.26), (GLOBE, 1.3, 0.3), (GLOBE + BAR * 1.25, 0.8, 0.28), (GLOBE + BAR * 3.25, 0.8, 0.28)):
     put(swoosh(long), at - 0.08, gain, send=0.5)  # an edge of light passing
     put(bell(98, 1.6), at + 0.05, 0.03, 0.3, 1.2)
-for i, at in enumerate((0.75, 3.1, 5.6)):  # a volley of light rushes in and lands in the logo
+# The storm of specks gathers, faster and higher, until it lands and the neon strikes.
+LANDED = 2.4
+put(sweep(LANDED - 0.1, 150, 9000, 2.6), BOOM + 0.1, 0.42, send=0.3)
+put(riser(LANDED - 0.3, 62, 86), BOOM + 0.3, 0.16, send=0.4)
+for i in range(60):
+    at = 0.5 + (LANDED - 0.55) * (i / 60) ** 0.7
+    put(bell(74 + (0, 4, 7, 12, 16, 19, 24)[rng.integers(7)] + 12, 0.7), BOOM + at, 0.012 + 0.022 * i / 60, rng.uniform(-0.8, 0.8), 0.9)
+for i, at in enumerate((LANDED, 4.8, 7.2)):  # a volley of light lands in the logo
     put(sweep(0.7, 200, 6500), BOOM + at - 0.7, 0.26, send=0.3)
-    if i:
-        strike(BOOM + at, 0.45, 1.2, 2.2, 0.5)
-    for n, late in ((98, 0.45), (105, 0.62), (110, 0.8)):
-        put(bell(n, 2.2), BOOM + at + late * 0.5, 0.035, 0.3 - i * 0.3, 1.3)
+    strike(BOOM + at, 0.45 if i else 1.1, 1.2 if i else 1.8, 2.2 if i else 4, 0.5)
+    for n, late in ((98, 0.2), (105, 0.3), (110, 0.4)):
+        put(bell(n, 2.2), BOOM + at + late, 0.035, 0.3 - i * 0.3, 1.3)
 rng.bit_generator.state = dice
 
 # ---------------------------------------------------------------- the mix

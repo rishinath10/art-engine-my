@@ -26,6 +26,7 @@ import { __iconNode as workflow } from '../node_modules/lucide-react/dist/esm/ic
 import { monogram } from '../src/data/monogram.ts';
 import { GLOBE_LON_START, GLOBE_STEP, globeRows } from './globe.ts';
 import { BAR, DURATION, SCENE as S, seats } from './timing.js';
+import { LANDED, particles } from './particles.js';
 import { approach, cutShader, oldTime, setCut } from './cuts.js';
 
 const services = [
@@ -764,7 +765,7 @@ const rivers = trails(
   { melt: true },
 );
 /** On the big moments a whole volley arrives at once, and the letters flare. */
-const SURGES = [0.75, 3.1, 5.6].map((s) => S.boom + s);
+const SURGES = [LANDED, 4.8, 7.2].map((s) => S.boom + s);
 const volleys = trails(
   SURGES.flatMap((at) =>
     Array.from({ length: 26 }, (_, i) => ({
@@ -931,7 +932,7 @@ const bodyMaterial = neonMaterial(`
         float near = vFront > 0.9 ? texture2D(glow, vAt).r * 0.55 : 0.18 + 0.75 * exp((abs(vSpot.z) - ${(((LOGO_DEPTH / 2) * LOGO_WIDTH) / monogram.width).toFixed(4)}) * 9.0);
         gl_FragColor = vec4(vColour * (0.02 + near * 0.3 * power * (1.0 + passing * 0.7)), 1.0);`);
 const letters = new THREE.Group();
-let tracing;
+let storm;
 {
   const { paths } = new SVGLoader().parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${monogram.path}"/></svg>`);
   const k = LOGO_WIDTH / monogram.width;
@@ -985,26 +986,28 @@ let tracing;
     });
   });
   letters.add(new THREE.Mesh(mergeGeometries(tubes), tubeMaterial));
-  // Light draws the edges first, then the tubes strike.
-  tracing = trails(
-    contours.flatMap((contour) => {
-      const points = contour.map((q) => v3((q.x - monogram.width / 2) * k, (q.y - monogram.height / 2) * k, (LOGO_DEPTH / 2) * k));
-      const colour = across(points[0].x).clone();
-      return [0, 1].map((n) => ({
-        points: n ? points.map((q) => q.clone().setZ(-q.z)) : points,
-        closed: true,
-        r: 0.0085,
-        start: S.boom + 0.25 + n * 0.1,
-        over: 1.5,
-        tail: 0.5,
-        stay: 0.34 - n * 0.24,
-        color: colour,
-        gain: 1.7,
-      }));
-    }),
-    { free: false },
-  );
-  logo.add(letters, tracing);
+  logo.add(letters);
+  // Specks settle along every tube, and a dusting of them across the faces.
+  const homes = [];
+  const front = (LOGO_DEPTH * k) / 2 + 0.03;
+  const lengths = contours.map((c) => new THREE.Path(c).getLength());
+  const all = lengths.reduce((a, b) => a + b, 0);
+  contours.forEach((contour, c) => {
+    const path = new THREE.Path([...contour, contour[0]]);
+    const many = Math.round((16000 * lengths[c]) / all);
+    for (const q of path.getSpacedPoints(many)) {
+      homes.push(v3((q.x - monogram.width / 2) * k + rnd(-0.025, 0.025), (q.y - monogram.height / 2) * k + rnd(-0.025, 0.025), rnd() < 0.75 ? front : -front));
+    }
+  });
+  const flat = document.createElement('canvas').getContext('2d');
+  const shape = new Path2D(monogram.path);
+  while (homes.length < 26000) {
+    const x = rnd(0, monogram.width);
+    const y = rnd(0, monogram.height);
+    if (flat.isPointInPath(shape, x, y)) homes.push(v3((x - monogram.width / 2) * k, (y - monogram.height / 2) * k, front));
+  }
+  storm = particles(homes, rnd, SURGES.map((at) => at - S.boom));
+  lights.add(storm);
 }
 
 
@@ -1037,7 +1040,7 @@ figures.forEach(([from, to, value, label], i) => {
   const places = i === 3 ? `<p class="places">${split('Malaysia, Singapore, Indonesia,')}<br>${split('Sri Lanka, India, Qatar')}</p>` : '';
   cue(S.globe + BAR * from + (i ? 0.04 : 0.45), S.globe + BAR * to - 0.26, `<b class="w">${value}</b><p>${split(label)}</p>${places}`, 'figure', 0.07);
 });
-cue(S.boom + BAR * 1.15, 999, `<h2>${split('Different ideas,')} <i>${split('brighter tomorrows.')}</i></h2><div class="pills"><span class="w pill">artenginemy.com</span><span class="w pill blue">hello@artenginemy.com</span></div>`, 'end', 0.2);
+cue(S.boom + LANDED + 0.75, 999, `<h2>${split('Different ideas,')} <i>${split('brighter tomorrows.')}</i></h2><div class="pills"><span class="w pill">artenginemy.com</span><span class="w pill blue">hello@artenginemy.com</span></div>`, 'end', 0.2);
 
 function setWords(t) {
   quiet.value = 0;
@@ -1145,6 +1148,7 @@ const hits = [
   ...services.map((_, i) => [S.services + i * BAR, 0.8]),
   [S.globe, 1.6],
   [S.boom, 4],
+  [S.boom + LANDED, 2.6],
 ];
 
 // ---------------------------------------------------------------- the lens
@@ -1309,7 +1313,7 @@ function pose(t, clock = t) {
   orbits.rotation.copy(engine.rotation);
   orbits.scale.setScalar(Math.max(TINY, 1 - fallen));
   orbits.set(t, t < S.boom ? running * (1 - fallen) * lerp(0.62, 0.9, opened) + woken : 0);
-  rivers.set(t, t < S.boom ? 0 : ease(t, S.boom + 0.25, S.boom + 1.1) * (0.8 + 0.5 * Math.max(...SURGES.map((at) => since(t, at, 2.2)))));
+  rivers.set(t, t < S.boom ? 0 : ease(t, S.boom + LANDED - 0.5, S.boom + LANDED + 0.4) * (0.8 + 0.5 * Math.max(...SURGES.map((at) => since(t, at, 2.2)))));
   volleys.set(t, t < S.boom ? 0 : 1);
 
   // The idea travels, then sits at the heart of everything.
@@ -1361,7 +1365,7 @@ function pose(t, clock = t) {
   haze[1].material.opacity = 0.04 + 0.17 * running + woken * 0.3 + boom * 0.4 + 0.08 * ramp(t, S.plan, S.build);
   if (t > S.boom - BAR * 0.5 && t < S.boom) for (const h of haze) h.material.opacity = 0;
   // Darker air behind the logo lets the letters shine.
-  if (t > S.boom) for (const h of haze) h.material.opacity *= lerp(1, 0.6, ease(t, S.boom + 0.8, S.boom + 2.4));
+  if (t > S.boom) for (const h of haze) h.material.opacity *= lerp(1, 0.6, ease(t, S.boom + 0.4, S.boom + 1.4));
 
   // For the logo the glows move in behind their own letters: purple left, blue right.
   haze[0].position.set(...(t < S.boom ? [3.4, 1.6] : [-2.4, 0]), -6);
@@ -1369,29 +1373,31 @@ function pose(t, clock = t) {
 
   // Light draws the letters, then the glass fills them.
   logo.visible = t >= S.boom;
-  const born = out(ramp(t, S.boom + 0.75, S.boom + 2.1));
+  const born = out(ramp(t, S.boom + LANDED - 0.25, S.boom + LANDED + 0.2));
   letters.visible = born > 0;
   letters.scale.set(1, 1, Math.max(TINY, born));
-  tracing.set(t, 1.2 * (1 - born));
   // The tubes stutter, catch, and then hum along with the music.
-  const strike = ramp(t, S.boom + 0.8, S.boom + 1.5);
+  const strike = ramp(t, S.boom + LANDED - 0.32, S.boom + LANDED);
   const stutter = strike > 0 && strike < 1 && Math.sin(t * 61) + Math.sin(t * 97) < 0.35 ? 0.25 : 1;
-  neon.power.value = smooth(strike) * stutter * (0.94 + beatGlow * 0.12);
+  neon.power.value = Math.min(1, strike * 6) * lerp(0.6, 1, strike) * stutter * (0.94 + beatGlow * 0.12);
   // Each volley lands at both ends of the letters and races through them to the middle.
   neon.surge.value = Math.min(9, ...SURGES.map((at) => (t > at && t < at + 0.8 ? 3 * (1 - ramp(t, at, at + 0.8)) : 9)));
   neon.power.value *= 1 + 0.35 * Math.max(...SURGES.map((at) => since(t, at, 3)));
   logo.rotation.y = (1 - out(ramp(t, S.boom, S.boom + 3))) * -0.75 + Math.cos((t - S.boom) * 0.62) * -0.36;
   logo.rotation.x = (1 - out(ramp(t, S.boom, S.boom + 3))) * 0.3 + 0.12 * ease(t, S.boom + 0.8, S.boom + 3);
+  storm.position.copy(logo.position);
+  storm.rotation.copy(logo.rotation);
+  storm.set(t - S.boom, 1);
   // Less haze once the letters are whole, so that every tube stays crisp.
-  const clear = ease(t, S.boom + 0.9, S.boom + 2);
+  const clear = ease(t, S.boom + LANDED - 0.2, S.boom + LANDED + 0.5);
   bloom.strength = lerp(0.7, 0.34, clear);
   bloom.threshold = lerp(0.42, 0.07, clear);
 
   setWords(clock);
   const into = setCamera(t);
   frameSize.value.set(W, H);
-  grade.uniforms.split.value = Math.exp(-into * 11) * (t > S.build ? 0.4 : 0) + since(t, S.boom, 3) * 1.4 + since(t, S.start, 5);
-  grade.uniforms.flash.value = since(t, S.start, 7) * 0.5 + since(t, S.globe, 6) * 0.25 + since(t, S.boom, 4.5) * 0.95;
+  grade.uniforms.split.value = Math.exp(-into * 11) * (t > S.build ? 0.4 : 0) + since(t, S.boom, 3) * 1.4 + since(t, S.boom + LANDED, 5) * 0.8 + since(t, S.start, 5);
+  grade.uniforms.flash.value = since(t, S.start, 7) * 0.5 + since(t, S.globe, 6) * 0.25 + since(t, S.boom, 4.5) * 0.95 + since(t, S.boom + LANDED, 9) * 0.14;
   grade.uniforms.black.value = 1 - ramp(t, 0, 0.3) + ramp(t, DURATION - 0.7, DURATION - 0.05);
   // Tall frames have no empty side, so the picture itself dims behind the words.
   grade.uniforms.quiet.value = quiet.value;
@@ -1399,7 +1405,7 @@ function pose(t, clock = t) {
 
   // The wordmark sits under the letters at the size the real logo gives it.
   const mark = document.getElementById('wordmark');
-  const shown = out(ramp(t, S.boom + BAR * 0.75, S.boom + BAR * 1.35));
+  const shown = out(ramp(t, S.boom + LANDED + 0.25, S.boom + LANDED + 1.2));
   mark.style.opacity = shown;
   if (shown > 0) {
     const l = v3(-LOGO_WIDTH / 2, LOGO_LIFT, 0).project(camera);
