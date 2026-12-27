@@ -20,11 +20,11 @@ body { background: #020208; overflow: hidden; }
 .end h2 { font-size: calc(4.7 * var(--u)); }
 .pills { display: flex; justify-content: center; gap: calc(2.4 * var(--u)); margin-top: calc(2.6 * var(--u)); font: 400 calc(2.9 * var(--u))/1 'Jost', sans-serif; letter-spacing: 0.03em; }
 .pill { --neon: 176, 92, 255; --glow: 1; padding: calc(1.75 * var(--u)) calc(3.2 * var(--u)) calc(1.85 * var(--u)); border-radius: 99em; color: #fff;
-  background: linear-gradient(180deg, rgba(var(--neon), 0.2), rgba(var(--neon), 0.06)), rgba(5, 5, 20, 0.86); border: calc(0.24 * var(--u)) solid rgb(226, 200, 255);
+  background: linear-gradient(180deg, rgba(var(--neon), 0.2), rgba(var(--neon), 0.06)), rgba(5, 5, 20, 0.86); border: calc(0.24 * var(--u)) solid rgb(196, 122, 255);
   text-shadow: 0 0 calc(1.4 * var(--u)) rgba(var(--neon), 0.9);
   box-shadow: 0 0 calc(0.7 * var(--u)) rgba(var(--neon), 1), 0 0 calc(2.6 * var(--u) * var(--glow)) rgba(var(--neon), 0.75), 0 0 calc(6 * var(--u) * var(--glow)) rgba(var(--neon), 0.4),
     inset 0 0 calc(0.8 * var(--u)) rgba(var(--neon), 0.9), inset 0 0 calc(2.4 * var(--u)) rgba(var(--neon), 0.35); }
-.pill.blue { --neon: 58, 118, 255; border-color: rgb(196, 216, 255); }
+.pill.blue { --neon: 58, 118, 255; border-color: rgb(112, 164, 255); }
 
 /* Tall, for phones: words above the picture, clear of the apps' own buttons. */
 .tall { --u: 1vw !important; }

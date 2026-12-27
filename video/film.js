@@ -886,10 +886,10 @@ const neonMaterial = (fragment, extra) =>
       }`,
     ...extra,
   });
-/** The tubes: white-hot down the middle, deep colour at their sides. */
+/** The tubes: pure colour, brightest down the middle, never white. */
 const tubeMaterial = neonMaterial(`
         float facing = max(dot(normalize(vNormal2), normalize(vEye)), 0.0);
-        vec3 lit = mix(vColour * 1.15, vColour * 0.55 + vec3(0.72, 0.68, 0.82), smoothstep(0.62, 1.0, facing));
+        vec3 lit = vColour * mix(0.45, 1.0, smoothstep(0.35, 1.0, facing));
         float depth = vSpot.z > 0.0 ? 1.0 : 0.38;
         gl_FragColor = vec4(lit * depth * power * (1.0 + passing * 0.5) + vColour * 0.05, 1.0);`);
 /** The body behind them, dark, catching their light on its face and down its sides. */
@@ -929,8 +929,8 @@ let tracing;
   const p = g.attributes.position;
   const colours = new Float32Array(p.count * 3);
   const c = new THREE.Color();
-  const left = new THREE.Color('#a03cff');
-  const right = new THREE.Color('#2a5cff');
+  const left = new THREE.Color('#a81fff');
+  const right = new THREE.Color('#1450ff');
   const across = (x) => c.lerpColors(left, right, smooth(clamp(x / LOGO_WIDTH + 0.45)));
   for (let i = 0; i < p.count; i++) across(p.getX(i)).toArray(colours, i * 3);
   g.setAttribute('color', new THREE.BufferAttribute(colours, 3));
@@ -1352,8 +1352,8 @@ function pose(t, clock = t) {
   logo.rotation.x = (1 - out(ramp(t, S.boom, S.boom + 3))) * 0.3 + 0.12 * ease(t, S.boom + 0.8, S.boom + 3);
   // Less haze once the letters are whole, so that every tube stays crisp.
   const clear = ease(t, S.boom + 0.9, S.boom + 2);
-  bloom.strength = lerp(0.7, 0.36, clear);
-  bloom.threshold = lerp(0.42, 0.3, clear);
+  bloom.strength = lerp(0.7, 0.34, clear);
+  bloom.threshold = lerp(0.42, 0.07, clear);
 
   setWords(clock);
   const into = setCamera(t);
