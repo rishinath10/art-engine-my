@@ -1,5 +1,5 @@
 /**
- * The stage all six service films share: the homepage city's night, its glass
+ * The stage all the small films share: the homepage city's night, its glass
  * and its floating island with a neon edge.
  */
 import * as THREE from 'three';
@@ -194,5 +194,23 @@ export function createStage(canvas, width, height) {
     composer.render();
   }
 
-  return { THREE, world, glass, solid, neon, light, box, add, group, tube, plate, halo, island, draw, floor };
+  /** Bits of light that rise and fade, each on its own round. */
+  function sparkles(n, place, { rise = 1.6, size = 0.05, rounds = 1, colours = [LILAC, '#8fb0ff', '#9a78ff'], parent = world } = {}) {
+    let seed = 7;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const bits = Array.from({ length: n }, (_, i) => {
+      const [x, y, z] = place(rnd, i);
+      return { m: add(new THREE.OctahedronGeometry(size * (0.6 + rnd() * 0.8)), light(colours[i % colours.length], 1.9), x, y, z, parent), y, from: rnd(), sway: rnd() * TAU, x };
+    });
+    return (k, power = 1) =>
+      bits.forEach(({ m, x, y, from, sway }) => {
+        const f = wrap(k * rounds + from);
+        m.position.x = x + Math.sin(f * TAU + sway) * 0.08;
+        m.position.y = y + f * rise;
+        m.rotation.y = f * TAU;
+        m.scale.setScalar(Math.max(0.001, Math.sin(f * Math.PI) * power));
+      });
+  }
+
+  return { THREE, world, sparkles, glass, solid, neon, light, box, add, group, tube, plate, halo, island, draw, floor };
 }

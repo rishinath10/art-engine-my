@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { PageShell } from '../components/PageShell';
 import { Reveal } from '../components/Reveal';
+import { SceneFilm } from '../components/SceneFilm';
 import { insights } from '../data/insights';
 import { TransitionLink } from '../components/TransitionLink';
 
@@ -54,14 +55,14 @@ export function Insights() {
           <motion.div
             animate={{ y: hovered === lead.slug ? -8 : 0 }}
             transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            className="aspect-[5/4] overflow-hidden rounded-[2.5rem] border border-white/70"
+            className="aspect-[5/4] overflow-hidden rounded-[2.5rem] bg-[#08051e]"
           >
             <motion.div
               className="h-full w-full"
               animate={{ scale: hovered === lead.slug ? 1.06 : 1 }}
               transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
             >
-              <img src={lead.art} alt="" loading="lazy" className="h-full w-full object-cover" />
+              <SceneFilm of="insights" slug={lead.slug} />
             </motion.div>
           </motion.div>
         </TransitionLink>
@@ -80,14 +81,14 @@ export function Insights() {
               <motion.div
                 animate={{ y: hovered === post.slug ? -6 : 0 }}
                 transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-                className="aspect-[16/10] overflow-hidden rounded-2xl"
+                className="aspect-[16/10] overflow-hidden rounded-2xl bg-[#08051e]"
               >
                 <motion.div
                   className="h-full w-full"
                   animate={{ scale: hovered === post.slug ? 1.06 : 1 }}
                   transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
                 >
-                  <img src={post.art} alt="" loading="lazy" className="h-full w-full object-cover" />
+                  <SceneFilm of="insights" slug={post.slug} />
                 </motion.div>
               </motion.div>
 

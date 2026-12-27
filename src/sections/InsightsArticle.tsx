@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { PageTransition } from '../components/PageTransition';
 import { SiteFooter } from '../components/SiteFooter';
 import { AuroraBackground } from '../components/AuroraBackground';
+import { SceneFilm } from '../components/SceneFilm';
 import { insights } from '../data/insights';
 import { TransitionLink } from '../components/TransitionLink';
 
@@ -63,8 +64,8 @@ export function InsightsArticle() {
             </p>
           </div>
 
-          <div className="mx-auto mt-14 aspect-[16/9] max-w-4xl overflow-hidden rounded-[2.5rem] border border-white/70">
-            <img src={post.art} alt="" className="h-full w-full object-cover" />
+          <div className="mx-auto mt-14 aspect-[16/9] max-w-4xl overflow-hidden rounded-[2.5rem] bg-[#08051e]">
+            <SceneFilm of="insights" slug={post.slug} />
           </div>
 
           <article className="mx-auto mt-16 max-w-2xl space-y-8">

@@ -1,12 +1,10 @@
-import { art } from './art';
-
 export interface Insight {
+  /** also names its film in public/insights */
   slug: string;
   title: string;
   category: string;
   date: string;
   readTime: string;
-  art: string;
   excerpt: string;
   body: string[];
 }
@@ -14,7 +12,6 @@ export interface Insight {
 export const insights: Insight[] = [
   {
     slug: 'rise-of-agentic-ai-in-business',
-    art: art.insightAgenticAi,
     title: 'The Rise of Agentic AI in Business',
     category: 'Artificial Intelligence',
     date: 'August 2026',
@@ -29,7 +26,6 @@ export const insights: Insight[] = [
   },
   {
     slug: 'why-digitalization-matters-more-than-ever',
-    art: art.insightDigitalization,
     title: 'Why Digitalization Matters More Than Ever',
     category: 'Digital Transformation',
     date: 'July 2026',
@@ -44,7 +40,6 @@ export const insights: Insight[] = [
   },
   {
     slug: 'creating-digital-experiences-that-last',
-    art: art.insightExperience,
     title: 'Creating Digital Experiences That Last',
     category: 'Design & Strategy',
     date: 'June 2026',

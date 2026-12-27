@@ -4,6 +4,7 @@ import { PageTransition } from '../components/PageTransition';
 import { SiteFooter } from '../components/SiteFooter';
 import { AuroraBackground } from '../components/AuroraBackground';
 import { Reveal } from '../components/Reveal';
+import { SceneFilm } from '../components/SceneFilm';
 import { projects } from '../data/projects';
 import { TransitionLink } from '../components/TransitionLink';
 
@@ -78,7 +79,7 @@ export function WorkCaseStudy() {
                   '0 50px 90px -46px rgba(17,25,54,0.5), 0 8px 24px -12px rgba(38,63,159,0.18), inset 0 1px 0 0 rgba(255,255,255,1)',
               }}
             >
-              <img src={project.art} alt="" className="h-full w-full object-cover" />
+              <SceneFilm of="work" slug={project.slug} />
             </div>
           </div>
 

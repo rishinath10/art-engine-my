@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Service scenes</title>
+    <title>Small scenes</title>
     <style>
       body { margin: 0; background: #000; overflow: hidden; }
       canvas { display: block; }
@@ -12,7 +12,10 @@
     <canvas></canvas>
     <script type="module">
       import { createStage, LOOP } from './stage.js';
-      import { scenes } from './scenes.js';
+      import { insights } from './insights.js';
+      import { services } from './services.js';
+      import { work } from './work.js';
+      const scenes = { ...services, ...work, ...insights };
       // index.html?agents shows one of them
       const canvas = document.querySelector('canvas');
       const stage = createStage(canvas, innerWidth, innerHeight);

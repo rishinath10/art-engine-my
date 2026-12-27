@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { PageShell } from '../components/PageShell';
 import { Reveal } from '../components/Reveal';
+import { SceneFilm } from '../components/SceneFilm';
 import { projects } from '../data/projects';
 import { TransitionLink } from '../components/TransitionLink';
 
@@ -47,14 +48,14 @@ export function Work() {
                       animate={{ scale: isHovered ? 1.06 : 1 }}
                       transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
                     >
-                      <img src={project.art} alt="" loading="lazy" className="h-full w-full object-cover" />
+                      <SceneFilm of="work" slug={project.slug} />
                     </motion.div>
                     <motion.div
                       className="absolute inset-0 bg-gradient-to-t from-navy/25 via-transparent to-transparent"
                       animate={{ opacity: isHovered ? 1 : 0 }}
                       transition={{ duration: 0.7 }}
                     />
-                    <span className="absolute left-7 top-7 rounded-full border border-white/70 bg-white/45 px-4 py-1.5 font-sans text-[9px] uppercase tracking-[0.22em] text-navy backdrop-blur-xl">
+                    <span className="absolute left-7 top-7 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 font-sans text-[9px] uppercase tracking-[0.22em] text-white backdrop-blur-xl">
                       {project.year}
                     </span>
                   </div>
