@@ -236,10 +236,9 @@ function thread(points, r, closed = false) {
 
 /**
  * Light running along threads. Each has a bright head and a fading tail; `stay`
- * leaves a line behind it, `loop` sends it round again, `melt` lets it fade out
- * before its thread ends.
+ * leaves a line behind it, `loop` sends it round again.
  */
-function trails(list, { free = true, melt = false } = {}) {
+function trails(list, { free = true } = {}) {
   const geometries = list.map(({ points, r = 0.014, closed, start = 0, over = 1, tail = 0.3, stay = 0, loop = 0, color = VIOLET, gain = 1 }) => {
     const g = thread(points, r, closed);
     const n = g.attributes.position.count;
@@ -279,7 +278,7 @@ function trails(list, { free = true, melt = false } = {}) {
         float k = clamp(1.0 - d / vRun.z, 0.0, 1.0);
         float body = pow(k, 2.2);
         float head = pow(k, 26.0);
-        float glow = (max(body, vStay) + head * 2.2)${free ? ` * ${hush}` : ''}${melt ? ' * (1.0 - smoothstep(0.8, 0.98, vAlong))' : ''};
+        float glow = (max(body, vStay) + head * 2.2)${free ? ` * ${hush}` : ''};
         if (glow * power < 0.002) discard;
         gl_FragColor = vec4(mix(vPaint.rgb, vec3(0.92, 0.94, 1.0), head * 0.85) * glow * vPaint.a * power, 1.0);
       }`,
@@ -730,56 +729,8 @@ const dust = (() => {
   return material.uniforms;
 })();
 
-/**
- * Two rivers of light that power the logo. They start beside the viewer, rush away
- * past the camera, twist together and pour into the letters: purple from the left,
- * blue from the right. In tall frames they fall from above instead, clear of the words.
- */
-const riverLine = (side, turn, spread) => {
-  const from = tall ? v3(side * 3.4, 15, 13) : v3(side * 9, 3.4, 13);
-  const bend = tall ? v3(side * 3.6, 6.4, 2) : v3(side * 8.4, 2.6, 2);
-  const to = tall ? v3(side * 0.8, 0.6, -0.9) : v3(side * 0.9, 0.2, -0.9);
-  const spine = new THREE.QuadraticBezierCurve3(from, bend, to);
-  return Array.from({ length: 90 }, (_, i) => {
-    const u = i / 89;
-    const p = spine.getPoint(u);
-    const a = turn + side * u * 5.2;
-    const wide = spread * (0.13 + 2.7 * (1 - u) ** 1.5);
-    return p.add(v3(Math.cos(a) * wide * (tall ? 0.8 : 0.55), Math.sin(a) * wide, Math.sin(a * 0.7) * wide * 0.4));
-  });
-};
-const PURPLE = new THREE.Color('#a81fff');
-const DEEP = new THREE.Color('#1450ff');
-/** Always there: fine threads with light running along them. */
-const rivers = trails(
-  Array.from({ length: 64 }, (_, i) => ({
-    points: riverLine(i % 2 ? 1 : -1, rnd(0, TAU), rnd(0.25, 1)),
-    r: rnd(0.005, 0.016),
-    start: S.boom + 0.3 + rnd(-6, 0),
-    over: rnd(1.1, 2.6),
-    tail: rnd(0.3, 0.75),
-    loop: 1,
-    color: (i % 2 ? DEEP : PURPLE).clone().lerp(i % 2 ? PURPLE : DEEP, rnd(0, 0.3)),
-    gain: rnd(0.7, 1.9),
-  })),
-  { melt: true },
-);
-/** On the big moments a whole volley arrives at once, and the letters flare. */
+/** The moments the logo flares: when it lands, then twice more with the music. */
 const SURGES = [LANDED, 4.8, 7.2].map((s) => S.boom + s);
-const volleys = trails(
-  SURGES.flatMap((at) =>
-    Array.from({ length: 26 }, (_, i) => ({
-      points: riverLine(i % 2 ? 1 : -1, rnd(0, TAU), rnd(0.1, 0.9)),
-      r: rnd(0.012, 0.03),
-      start: at - 0.62 + rnd(-0.06, 0.1),
-      over: 0.85,
-      tail: rnd(0.35, 0.6),
-      color: i % 2 ? DEEP : PURPLE,
-      gain: rnd(1.5, 2.8),
-    })),
-  ),
-  { melt: true },
-);
 
 // ---------------------------------------------------------------- the globe
 
@@ -1313,8 +1264,6 @@ function pose(t, clock = t) {
   orbits.rotation.copy(engine.rotation);
   orbits.scale.setScalar(Math.max(TINY, 1 - fallen));
   orbits.set(t, t < S.boom ? running * (1 - fallen) * lerp(0.62, 0.9, opened) + woken : 0);
-  rivers.set(t, t < S.boom ? 0 : ease(t, S.boom + LANDED - 0.5, S.boom + LANDED + 0.4) * (0.8 + 0.5 * Math.max(...SURGES.map((at) => since(t, at, 2.2)))));
-  volleys.set(t, t < S.boom ? 0 : 1);
 
   // The idea travels, then sits at the heart of everything.
   const u = travelled(t);
@@ -1380,8 +1329,8 @@ function pose(t, clock = t) {
   const strike = ramp(t, S.boom + LANDED - 0.32, S.boom + LANDED);
   const stutter = strike > 0 && strike < 1 && Math.sin(t * 61) + Math.sin(t * 97) < 0.35 ? 0.25 : 1;
   neon.power.value = Math.min(1, strike * 6) * lerp(0.6, 1, strike) * stutter * (0.94 + beatGlow * 0.12);
-  // Each volley lands at both ends of the letters and races through them to the middle.
-  neon.surge.value = Math.min(9, ...SURGES.map((at) => (t > at && t < at + 0.8 ? 3 * (1 - ramp(t, at, at + 0.8)) : 9)));
+  // Each flare starts in the middle of the letters and races out to both ends.
+  neon.surge.value = Math.min(9, ...SURGES.map((at) => (t > at && t < at + 0.8 ? 3 * ramp(t, at, at + 0.8) : 9)));
   neon.power.value *= 1 + 0.35 * Math.max(...SURGES.map((at) => since(t, at, 3)));
   logo.rotation.y = (1 - out(ramp(t, S.boom, S.boom + 3))) * -0.75 + Math.cos((t - S.boom) * 0.62) * -0.36;
   logo.rotation.x = (1 - out(ramp(t, S.boom, S.boom + 3))) * 0.3 + 0.12 * ease(t, S.boom + 0.8, S.boom + 3);

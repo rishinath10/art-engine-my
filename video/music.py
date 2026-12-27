@@ -291,8 +291,8 @@ put(riser(LANDED - 0.3, 62, 86), BOOM + 0.3, 0.16, send=0.4)
 for i in range(60):
     at = 0.5 + (LANDED - 0.55) * (i / 60) ** 0.7
     put(bell(74 + (0, 4, 7, 12, 16, 19, 24)[rng.integers(7)] + 12, 0.7), BOOM + at, 0.012 + 0.022 * i / 60, rng.uniform(-0.8, 0.8), 0.9)
-for i, at in enumerate((LANDED, 4.8, 7.2)):  # a volley of light lands in the logo
-    put(sweep(0.7, 200, 6500), BOOM + at - 0.7, 0.26, send=0.3)
+for i, at in enumerate((LANDED, 4.8, 7.2)):  # the logo flares
+    put(sweep(0.7, 200, 6500), BOOM + at - 0.7, 0.12 if i else 0.26, send=0.3)
     strike(BOOM + at, 0.45 if i else 1.1, 1.2 if i else 1.8, 2.2 if i else 4, 0.5)
     for n, late in ((98, 0.2), (105, 0.3), (110, 0.4)):
         put(bell(n, 2.2), BOOM + at + late, 0.035, 0.3 - i * 0.3, 1.3)
