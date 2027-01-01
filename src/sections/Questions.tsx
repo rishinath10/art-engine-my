@@ -18,7 +18,7 @@ export function Questions() {
       intro="What people ask us before they start: prices, timing, what we need from you, and what happens afterwards."
       nextId="start-a-project"
     >
-      <div className="-mt-24 md:-mt-32">
+      <div className="[&>section:first-child]:mt-0">
         {faqGroups.map((group) => (
           <Block key={group.title} title={group.title}>
             <div className="text-navy">

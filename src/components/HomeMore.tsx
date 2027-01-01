@@ -69,7 +69,7 @@ export function HomeMore() {
         </ul>
       </section>
 
-      <section className="dusk-glow">
+      <section>
         <Reveal className="dusk-head">
           <h2>Websites with the price on the page</h2>
           <TransitionLink to="/packages" data-cursor="OPEN">
@@ -86,7 +86,7 @@ export function HomeMore() {
           ))}
         </ul>
         <p className="dusk-note">
-          Already have a website? We can look after it from {formatPrice(cheapestPlan)} a month.
+          Already have a website? We can look after it from {formatPrice(cheapestPlan).replace(' ', '\u00a0')} a month.
         </p>
       </section>
 

@@ -68,9 +68,9 @@ export function Insights() {
         </TransitionLink>
       </Reveal>
 
-      <div className="mt-20 grid gap-8 md:grid-cols-2 lg:gap-10">
+      <div className="mt-20 grid gap-8 md:grid-cols-2 lg:grid-cols-6">
         {rest.map((post, i) => (
-          <Reveal key={post.slug} delay={(i % 2) * 0.1} className="h-full">
+          <Reveal key={post.slug} delay={(i % 2) * 0.1} className={`h-full ${i < 2 ? 'lg:col-span-3' : 'lg:col-span-2'}`}>
             <TransitionLink
               to={`/insights/${post.slug}`}
               data-cursor="READ"

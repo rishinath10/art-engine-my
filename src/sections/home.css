@@ -187,6 +187,9 @@
 }
 
 .night-foot a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   padding: 0.4rem 0;
 }
 
@@ -349,7 +352,7 @@
   z-index: 1;
   display: grid;
   gap: clamp(5.5rem, 11vw, 9.5rem);
-  padding: clamp(4rem, 9vw, 8rem) max(1.5rem, 5.5vw) 0;
+  padding: clamp(4rem, 9vw, 8rem) clamp(1.5rem, 4.45vw, 6rem) 0;
   overflow: hidden;
   background:
     radial-gradient(60rem 42rem at 92% 6%, rgba(104, 70, 240, 0.2), transparent 70%),

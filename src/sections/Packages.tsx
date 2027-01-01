@@ -10,6 +10,7 @@ import { formatPrice, products, type Product } from '../data/shop';
 
 const websites = products.filter((p) => p.group === 'build');
 const plans = products.filter((p) => p.kind === 'subscription');
+const row = 'grid grid-cols-3 gap-x-3 gap-y-2 sm:grid-cols-[1.25fr_1fr_1fr_1fr] sm:gap-x-6';
 const body = 'font-sans text-[15px] font-light leading-[1.85] text-muted';
 
 function Cell({ value }: { value: string | boolean }) {
@@ -81,27 +82,29 @@ export function Packages() {
         <h2 className="font-display text-[clamp(1.9rem,3.6vw,2.7rem)] font-light leading-[1.1] text-navy">
           Which website do you need?
         </h2>
-        <div className="glass mt-8 overflow-x-auto rounded-3xl" tabIndex={0} role="region" aria-label="Website packages compared">
-          <table className="w-full min-w-[40rem] border-collapse text-left font-sans text-[14px] font-light text-navy">
-            <thead>
-              <tr className="align-bottom">
-                <td className="w-[28%] p-5 md:p-7" />
+        {/* On phones each row's name sits above its three answers, so nothing is off
+            screen. The roles keep it a table once it is laid out as a grid. */}
+        <div className="glass mt-8 rounded-3xl px-4 py-2 sm:px-8 sm:py-3">
+          <table role="table" className="block w-full text-left font-sans text-[13px] font-light text-navy sm:text-[14px]">
+            <thead role="rowgroup" className="block">
+              <tr role="row" className={`${row} items-end py-5 sm:py-6`}>
+                <td role="cell" className="hidden sm:block" />
                 {websites.map((p) => (
-                  <th key={p.slug} scope="col" className="w-[24%] p-5 font-normal md:p-7">
-                    <span className="block font-display text-[1.35rem] font-light leading-tight">{p.name}</span>
-                    <span className="mt-2 block text-[1.15rem] tabular-nums">{formatPrice(p.amountSen)}</span>
+                  <th key={p.slug} role="columnheader" scope="col" className="font-normal">
+                    <span className="block font-display text-[1.05rem] font-light leading-tight sm:text-[1.35rem]">{p.name}</span>
+                    <span className="mt-2 block text-[1rem] tabular-nums sm:text-[1.15rem]">{formatPrice(p.amountSen)}</span>
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody>
-              {comparison.map((row) => (
-                <tr key={row.label} className="border-t border-navy/10">
-                  <th scope="row" className="px-5 py-4 font-light text-muted md:px-7">
-                    {row.label}
+            <tbody role="rowgroup" className="block">
+              {comparison.map((line) => (
+                <tr key={line.label} role="row" className={`${row} items-center border-t border-navy/10 py-3.5 sm:py-4`}>
+                  <th role="rowheader" scope="row" className="col-span-3 font-light text-muted sm:col-span-1">
+                    {line.label}
                   </th>
-                  {row.values.map((value, i) => (
-                    <td key={i} className="px-5 py-4 md:px-7">
+                  {line.values.map((value, i) => (
+                    <td key={i} role="cell" className="leading-snug">
                       <Cell value={value} />
                     </td>
                   ))}

@@ -18,7 +18,7 @@ export function Services() {
           <span className="italic">to move you forward</span>
         </>
       }
-      intro="Six practices that work as one. Most engagements start in a single lane and grow across several as the picture gets clearer."
+      intro="Six services, one team. Most people start with one and add another when they need it."
       nextId="work"
     >
       <div className="grid gap-8 lg:grid-cols-2 lg:gap-10">
