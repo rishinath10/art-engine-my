@@ -511,6 +511,6 @@ export const serviceDetails: Record<string, ServiceDetail> = {
       },
     ],
     work: 'business-automation',
-    article: 'why-digitalization-matters-more-than-ever',
+    article: 'what-is-ais-vessel-tracking',
   },
 };

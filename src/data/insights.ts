@@ -26,6 +26,82 @@ export interface Insight {
 /** Newest first. */
 export const insights: Insight[] = [
   {
+    slug: 'what-is-ais-vessel-tracking',
+    title: 'What Is AIS, and How Can It Help a Small Fleet?',
+    category: 'Marine',
+    date: 'January 2027',
+    excerpt:
+      'Most ships already broadcast where they are. Here is what AIS is, what it can and cannot tell you, and how a small fleet can put it to work.',
+    takeaways: [
+      'AIS is a radio signal that ships broadcast with their identity, position, course and speed.',
+      'Receivers on land follow ships near the coast. Satellites pick up the signal further out at sea. A good system uses both.',
+      'AIS tells you where a vessel is. Reports from the crew tell you why. The office needs the two together.',
+    ],
+    intro: [
+      'If you run a few vessels, you probably know this morning routine. Someone calls or messages each ship to ask where she is, writes the answer in a spreadsheet, and sends it to the people who need it. By lunchtime it is out of date.',
+      'Your vessels may already be broadcasting that answer all day long. This guide explains how it works, in plain words, and what you can do with it.',
+    ],
+    sections: [
+      {
+        heading: 'What is AIS?',
+        body: [
+          'AIS stands for Automatic Identification System. A small unit on board sends out a radio message, again and again, without anyone on the bridge having to do anything. It was made for safety, so that ships can see each other and avoid a collision, even at night or in bad weather.',
+          'The International Maritime Organization requires it on ships of 300 gross tonnage and above on international voyages, on cargo ships of 500 gross tonnage and above that stay in local waters, and on all passenger ships, whatever their size. Many smaller vessels carry it too. Rules for small vessels differ from country to country, so in Malaysia, ask the Marine Department what applies to yours.',
+        ],
+      },
+      {
+        heading: 'What an AIS message tells you',
+        body: [
+          'The unit on a large ship, called Class A, sends its position every 2 to 10 seconds while the ship is moving, and every 3 minutes while it is at anchor. Smaller boats often use a simpler unit, called Class B, which sends less often.',
+        ],
+        points: [
+          'Who she is: the name, the call sign and the identity number, known as the MMSI.',
+          'Where she is: the position, from satellite navigation.',
+          'How she is moving: course, speed and heading.',
+          'What the crew has entered: the destination, the expected arrival time and the draught.',
+        ],
+      },
+      {
+        heading: 'Land stations and satellites',
+        body: [
+          'AIS travels by radio, and the radio waves it uses go more or less in a straight line. A receiver on land hears ships that are fairly near the coast, and hears them often. Once a vessel sails over the horizon, the land station loses her.',
+          'Satellites fill that gap. They listen from above and pick up the same signal in the open sea, although positions may arrive less often. This is why we use both: land stations for detail near port, and satellites for the long stretches in between.',
+        ],
+      },
+      {
+        heading: 'What a small fleet can do with it',
+        body: ['A dot on a map is interesting for a day. These are the things that save time every week.'],
+        points: [
+          'Answer customers straight away. "Where is my cargo?" no longer needs a call to the ship.',
+          'Plan the port better. The agent, the lorry and the crew change can follow the real position, not last night’s guess.',
+          'Look back. A stored track shows the route she took, when she arrived and how long she waited.',
+          'Notice a problem sooner. An alert can tell the office when a vessel stops, leaves her route or goes quiet.',
+          'Check the reports. The position in a noon report can be compared with where the ship really was.',
+        ],
+      },
+      {
+        heading: 'What AIS cannot tell you',
+        body: [
+          'AIS is useful, but it is not perfect. The destination is typed in by hand, so it can be old or misspelt. A signal can be missed in crowded waters. A unit can be faulty or switched off. And it says nothing about fuel on board, the weather on deck, a broken pump or the reason for a delay.',
+          'For that you need the crew. Daily, noon, voyage and fuel reports give the story behind the dot on the map. When the reports and the positions sit in one system, the office can see where the vessel is and what is happening on board, without asking twice.',
+          'One more thing: AIS on a screen in the office is for managing the fleet. It does not replace the lookout, the radar or the judgement of the people on the bridge.',
+        ],
+      },
+      {
+        heading: 'How to start',
+        body: ['You do not need to change everything at once.'],
+        points: [
+          'List your vessels with their identity numbers, and check that each AIS unit is working and has the right details in it.',
+          'Write down the questions your office asks the ships every day. Those are the first things the system should answer.',
+          'Choose one report, usually the noon report, and agree on one format for the whole fleet.',
+          'Start with one or two vessels, fix what annoys people, and then add the rest.',
+        ],
+      },
+    ],
+    film: { of: 'services', slug: 'marine-technology' },
+    service: 'marine-technology',
+  },
+  {
     slug: 'how-much-does-a-website-cost-in-malaysia',
     title: 'How Much Does a Website Cost in Malaysia?',
     category: 'Websites',

@@ -11,6 +11,8 @@ import { TransitionLink } from '../components/TransitionLink';
 export function Insights() {
   const [hovered, setHovered] = useState<string | null>(null);
   const [lead, ...rest] = insights;
+  // some take half a row so that the others, three to a row, leave no gap
+  const wide = [0, 4, 2][rest.length % 3];
 
   return (
     <PageShell
@@ -70,7 +72,7 @@ export function Insights() {
 
       <div className="mt-20 grid gap-8 md:grid-cols-2 lg:grid-cols-6">
         {rest.map((post, i) => (
-          <Reveal key={post.slug} delay={(i % 2) * 0.1} className={`h-full ${i < 2 ? 'lg:col-span-3' : 'lg:col-span-2'}`}>
+          <Reveal key={post.slug} delay={(i % 2) * 0.1} className={`h-full ${i < wide ? 'lg:col-span-3' : 'lg:col-span-2'}`}>
             <TransitionLink
               to={`/insights/${post.slug}`}
               data-cursor="READ"
