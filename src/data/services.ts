@@ -119,10 +119,10 @@ export const services: Service[] = [
   {
     slug: 'marine-technology',
     title: 'Marine Technology',
-    tagline: 'Vessel tracking, reporting and full IT support, from ship to shore.',
+    tagline: 'AIS vessel tracking, reporting and full IT support, from ship to shore.',
     description:
-      'We work with the marine industry, building systems that show where every vessel is and bring its reports to the office, and looking after the IT behind them.',
-    specialisms: ['Live vessel tracking', 'Vessel reporting', 'Alerts & dashboards', 'Marine IT support'],
+      'We work with the marine industry, building AIS systems that show where every vessel is and bring its reports to the office, and looking after the IT behind them.',
+    specialisms: ['Live AIS tracking', 'Vessel reporting', 'Alerts & dashboards', 'Marine IT support'],
     tools: [],
   },
 ];

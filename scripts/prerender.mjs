@@ -265,7 +265,7 @@ const link = (title, path, about) => `- [${title}](${absolute(path)}): ${about}`
 const priceOf = (p) => `${formatPrice(p.amountSen)}${p.interval ? ' a month' : ' one-off'}`;
 const intro =
   `# ${SITE_NAME}\n\n` +
-  `> ${SITE_NAME} (also called Art Engine, or Art Engine My) is a creative technology studio in Kuala Lumpur, Malaysia, working since ${company.founded}. It designs websites and brands, builds AI agents and automation, and helps small businesses move from paper and spreadsheets to simple digital systems. For the marine industry, it builds vessel tracking and reporting systems and provides full IT support on board and ashore.\n\n`;
+  `> ${SITE_NAME} (also called Art Engine, or Art Engine My) is a creative technology studio in Kuala Lumpur, Malaysia, working since ${company.founded}. It designs websites and brands, builds AI agents and automation, and helps small businesses move from paper and spreadsheets to simple digital systems. For the marine industry, it builds AIS vessel tracking and reporting systems and provides full IT support on board and ashore.\n\n`;
 
 writeFileSync(
   join(dist, 'llms.txt'),

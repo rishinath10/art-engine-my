@@ -439,12 +439,12 @@ export const serviceDetails: Record<string, ServiceDetail> = {
   },
 
   'marine-technology': {
-    metaTitle: 'Vessel Tracking, Reporting & Marine IT Support',
+    metaTitle: 'AIS Vessel Tracking, Reporting & Marine IT Support',
     metaDescription:
-      'Vessel tracking and reporting systems for the marine industry, with full IT support on board and ashore. Built by a technology studio in Kuala Lumpur.',
+      'AIS vessel tracking and reporting systems for the marine industry, with full IT support on board and ashore, from a technology studio in Kuala Lumpur.',
     question: 'What is a vessel tracking and reporting system?',
     answer:
-      'It is one place where your office can see where each vessel is, where it has been, and what the crew has reported. Positions appear on a live map, and daily, noon, voyage and fuel reports arrive in the same system instead of in separate emails and spreadsheets.',
+      'It is one place where your office can see where each vessel is, where it has been, and what the crew has reported. Positions come from AIS, the signal ships already broadcast, and appear on a live map. Daily, noon, voyage and fuel reports arrive in the same system, instead of in separate emails and spreadsheets.',
     forYou: [
       'You call or email the ship to find out where it is',
       'Noon and fuel reports arrive in different formats, and someone retypes them',
@@ -453,8 +453,8 @@ export const serviceDetails: Record<string, ServiceDetail> = {
     ],
     parts: [
       {
-        title: 'Live vessel tracking',
-        body: 'Every vessel on one map, with its position, its route and where it has been. The office can answer "where is she now?" without calling the ship.',
+        title: 'Live AIS tracking',
+        body: 'We work with AIS data to put every vessel on one map, with its position, its route and where it has been. The office can answer "where is she now?" without calling the ship.',
       },
       {
         title: 'Vessel reporting',
@@ -488,6 +488,14 @@ export const serviceDetails: Record<string, ServiceDetail> = {
       {
         q: 'Have you worked with marine companies before?',
         a: 'Yes. We have built vessel tracking and reporting systems for the marine industry and support the IT around them. We keep the names of those customers private, and we are happy to talk you through the kind of work we have done.',
+      },
+      {
+        q: 'What is AIS?',
+        a: 'AIS stands for Automatic Identification System. Ships use it to broadcast who they are, where they are, and their course and speed, so that other ships and stations on shore can see them. We turn that data into a map and a history your office can use.',
+      },
+      {
+        q: 'Does AIS tracking work far from shore?',
+        a: 'Receivers on land only hear ships that are fairly near the coast. Further out, the signal is picked up by satellite, and positions may arrive less often. We look at where your vessels sail and tell you which coverage you need.',
       },
       {
         q: 'Do you support the ships as well as the office?',

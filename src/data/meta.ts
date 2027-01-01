@@ -23,7 +23,7 @@ const staticMeta: Record<string, PageMeta> = {
   '/services': {
     title: `Web Design, AI & Digitalization Services in KL — ${SITE}`,
     description:
-      'Websites and branding, AI agents, digitalization, custom software, digital strategy, and marine vessel tracking and IT support, from one team in Kuala Lumpur.',
+      'Websites and branding, AI agents, digitalization, custom software, digital strategy, AIS vessel tracking and marine IT, from one team in Kuala Lumpur.',
   },
   '/packages': {
     title: `Website Packages & Prices in Malaysia — ${SITE}`,
