@@ -34,7 +34,8 @@ export function HomeMore() {
           </h2>
           <p>
             {legal.entity} designs websites and brands, builds AI agents and automation, and moves businesses from
-            paper and spreadsheets to simple digital systems. Clear prices, plain words, and one team for all of it.
+            paper and spreadsheets to simple digital systems. For the marine industry, it builds vessel tracking and
+            reporting systems with full IT support. Clear prices, plain words, and one team for all of it.
           </p>
         </Reveal>
         <Reveal>

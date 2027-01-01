@@ -437,4 +437,72 @@ export const serviceDetails: Record<string, ServiceDetail> = {
     work: 'business-automation',
     article: 'why-digitalization-matters-more-than-ever',
   },
+
+  'marine-technology': {
+    metaTitle: 'Vessel Tracking, Reporting & Marine IT Support',
+    metaDescription:
+      'Vessel tracking and reporting systems for the marine industry, with full IT support on board and ashore. Built by a technology studio in Kuala Lumpur.',
+    question: 'What is a vessel tracking and reporting system?',
+    answer:
+      'It is one place where your office can see where each vessel is, where it has been, and what the crew has reported. Positions appear on a live map, and daily, noon, voyage and fuel reports arrive in the same system instead of in separate emails and spreadsheets.',
+    forYou: [
+      'You call or email the ship to find out where it is',
+      'Noon and fuel reports arrive in different formats, and someone retypes them',
+      'Problems at sea reach the office too late',
+      'Nobody is sure who to call when the IT on board stops working',
+    ],
+    parts: [
+      {
+        title: 'Live vessel tracking',
+        body: 'Every vessel on one map, with its position, its route and where it has been. The office can answer "where is she now?" without calling the ship.',
+      },
+      {
+        title: 'Vessel reporting',
+        body: 'Daily, noon, voyage and fuel reports sent from ship to office in one clear format, and kept together so they are easy to find and compare.',
+      },
+      {
+        title: 'Alerts & dashboards',
+        body: 'An overview of the whole fleet for the office team, with alerts when something needs attention.',
+      },
+      {
+        title: 'Marine IT support',
+        body: 'Full support for the office and for the computers, connection and equipment on board. We also look after servers, hosting, backups and security, train crew and staff, and answer their questions.',
+      },
+    ],
+    examples: [
+      {
+        who: 'A ship owner or manager',
+        what: 'The whole fleet on one screen, with the latest position and the latest report of every vessel.',
+      },
+      {
+        who: 'An operations team',
+        what: 'Noon and fuel reports arrive in the same format every day, so voyages can be compared without retyping anything.',
+      },
+      {
+        who: 'A small fleet with no IT team',
+        what: 'One number to contact for the office computers, the equipment on board and the system itself.',
+      },
+    ],
+    cost: 'Marine work is quoted, because it depends on how many vessels you have, what they should report, and how much support you need on board and ashore. You get the scope and the price in writing before any work begins.',
+    faqs: [
+      {
+        q: 'Have you worked with marine companies before?',
+        a: 'Yes. We have built vessel tracking and reporting systems for the marine industry and support the IT around them. We keep the names of those customers private, and we are happy to talk you through the kind of work we have done.',
+      },
+      {
+        q: 'Do you support the ships as well as the office?',
+        a: 'Yes. We look after office computers, email, networks and accounts, and also the computers, internet or satellite connection and equipment on board.',
+      },
+      {
+        q: 'What if the internet at sea is slow?',
+        a: 'We ask what connection each vessel has before we design anything, because it decides how the system should work. We will tell you plainly what is possible on your ships and what is not.',
+      },
+      {
+        q: 'Will the crew need training?',
+        a: 'A little, and we provide it. We show crew and office staff how to use the system, and there is a helpdesk to ask when something is unclear.',
+      },
+    ],
+    work: 'business-automation',
+    article: 'why-digitalization-matters-more-than-ever',
+  },
 };

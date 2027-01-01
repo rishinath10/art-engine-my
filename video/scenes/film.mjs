@@ -28,6 +28,7 @@ const SCENES = {
   strategy: { file: 'services/strategy-consulting', height: 750 },
   technology: { file: 'services/technology-solutions', height: 750 },
   digitalization: { file: 'services/business-digitalization', height: 750 },
+  marine: { file: 'services/marine-technology', height: 750 },
   brand: { file: 'work/premium-lifestyle-brand' },
   invitation: { file: 'work/e-invitation-platform', begin: 4.7 },
   automation: { file: 'work/business-automation' },

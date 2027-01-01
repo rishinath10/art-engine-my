@@ -193,7 +193,10 @@ export function schemasForPath(path: string): unknown[] {
         url: absolute(path),
         provider: { '@id': ORG },
         areaServed: company.countries.map((name) => ({ '@type': 'Country', name })),
-        audience: { '@type': 'BusinessAudience', name: 'Small businesses' },
+        audience: {
+          '@type': 'BusinessAudience',
+          name: service.slug === 'marine-technology' ? 'Marine and shipping companies' : 'Small businesses',
+        },
         hasOfferCatalog: {
           '@type': 'OfferCatalog',
           name: service.title,

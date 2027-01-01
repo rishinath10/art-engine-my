@@ -17,7 +17,7 @@ export const faqGroups: { title: string; faqs: Faq[] }[] = [
     faqs: [
       {
         q: 'What does Art Engine My Solutions do?',
-        a: `Art Engine My Solutions is a creative technology studio in Kuala Lumpur, Malaysia. We design websites and brands, build AI agents and automation, and help small businesses move from paper and spreadsheets to simple digital systems. We have been working since ${company.founded}.`,
+        a: `Art Engine My Solutions is a creative technology studio in Kuala Lumpur, Malaysia. We design websites and brands, build AI agents and automation, and help small businesses move from paper and spreadsheets to simple digital systems. We also build vessel tracking and reporting systems for the marine industry, with full IT support. We have been working since ${company.founded}.`,
       },
       {
         q: 'Where are you based, and who do you work with?',

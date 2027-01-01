@@ -6,7 +6,7 @@ import { TransitionLink } from '../TransitionLink';
 import { useShop } from '../../lib/checkout';
 
 /**
- * Sits at the foot of Services, after the six practices. Fixed-scope packages
+ * Sits at the foot of Services, after the services. Fixed-scope packages
  * can be bought outright; everything scoped to the problem keeps the quote
  * path below.
  */

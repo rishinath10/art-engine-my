@@ -1,4 +1,4 @@
-/** Six small scenes, one per service. Each gives back what moves, as a function of k: 0 to 1 is one loop. */
+/** Seven small scenes, one per service. Each gives back what moves, as a function of k: 0 to 1 is one loop. */
 import { robot } from './robot.js';
 import { BLUE, INK, LILAC, MILK, SKY, TAU, VIOLET, clamp, ease, lerp, wrap } from './stage.js';
 
@@ -461,4 +461,195 @@ function digitalization(s) {
   };
 }
 
-export const services = { transformation, agents, creative, strategy, technology, digitalization };
+/** A ship rides a glass sea along its route, seen from above and marked with a pin. */
+function marine(s) {
+  const { THREE } = s;
+  const spin = 0.4;
+  const line = s.island(8.2, 4.3, spin);
+
+  // ---- the sea: a slab of glass whose top moves and comes back to where it began
+  const [L, D] = [7.5, 3.6];
+  const swell = (x, z, k) =>
+    0.3 + 0.055 * Math.sin(x * 1.7 + k * TAU * 2) + 0.035 * Math.sin(x * 0.8 - z * 2.1 + k * TAU) + 0.02 * Math.sin(z * 3.4 + x * 2.6 + k * TAU * 3);
+  const water = new THREE.PlaneGeometry(L, D, 150, 72).rotateX(-Math.PI / 2);
+  const sea = s.add(water, s.solid('#3550d8', { roughness: 0.16, glow: 0.14, edge: 0.45 }), 0, 0, 0, line);
+  sea.castShadow = false;
+  // its four sides, each a strip from the island up to the moving edge
+  const sides = [
+    [L, (u) => [u, D / 2]],
+    [L, (u) => [-u, -D / 2]],
+    [D, (u) => [L / 2, -u]],
+    [D, (u) => [-L / 2, u]],
+  ].map(([width, at]) => {
+    const g = new THREE.PlaneGeometry(width, 1, 80, 1);
+    const us = Array.from({ length: g.attributes.position.count }, (_, i) => g.attributes.position.getX(i));
+    s.add(g, s.solid('#2b3fc0', { glow: 0.2, edge: 0.2 }), 0, 0, 0, line).castShadow = false;
+    // a thread of light along the top of the waves
+    const crest = g.clone();
+    s.add(crest, s.neon(1.5, { side: THREE.DoubleSide }), 0, 0, 0, line);
+    return { g, crest, us, at };
+  });
+  const roll = (k) => {
+    const p = water.attributes.position;
+    for (let i = 0; i < p.count; i++) p.setY(i, swell(p.getX(i), p.getZ(i), k));
+    p.needsUpdate = true;
+    water.computeVertexNormals();
+    for (const { g, crest, us, at } of sides) {
+      const q = g.attributes.position;
+      const c = crest.attributes.position;
+      us.forEach((u, i) => {
+        const [x, z] = at(u);
+        const top = i < us.length / 2;
+        q.setXYZ(i, x, top ? swell(x, z, k) : 0.01, z);
+        c.setXYZ(i, x * 1.0015, swell(x, z, k) + (top ? 0.014 : -0.014), z * 1.003);
+      });
+      q.needsUpdate = c.needsUpdate = true;
+      g.computeVertexNormals();
+    }
+  };
+
+  // ---- the route: dots on the water that stream past the ship
+  const GAP = 0.42;
+  const dots = Array.from({ length: 18 }, () => s.add(new THREE.CylinderGeometry(0.05, 0.05, 0.02, 20), s.light('#b9c8ff', 2), 0, 0, 0, line));
+  const buoys = [0, 1].map(() => {
+    const g = s.group(0, 0, 0, line);
+    s.add(new THREE.ConeGeometry(0.13, 0.34, 24), s.solid(VIOLET, { glow: 0.35 }), 0, 0.16, 0, g);
+    s.add(new THREE.SphereGeometry(0.06, 16, 12), s.light('#d9ccff', 2.4), 0, 0.38, 0, g);
+    s.halo('#8a6bff', 0.9, 0.6, 0, 0.38, 0, g);
+    return g;
+  });
+
+  // ---- the ship
+  const ship = s.group(0, 0, 0, line);
+  const hullShape = (half, back, nose, tip) => {
+    const o = new THREE.Shape();
+    o.moveTo(-back + 0.18, -half).lineTo(nose, -half).quadraticCurveTo(nose + (tip - nose) * 0.62, -half * 0.82, tip, 0);
+    o.quadraticCurveTo(nose + (tip - nose) * 0.62, half * 0.82, nose, half).lineTo(-back + 0.18, half);
+    o.quadraticCurveTo(-back, half, -back, half - 0.18).lineTo(-back, -half + 0.18).quadraticCurveTo(-back, -half, -back + 0.18, -half);
+    return o;
+  };
+  const H = 0.78;
+  const hull = new THREE.ExtrudeGeometry(hullShape(0.56, 2.3, 1.2, 2.45), { depth: H, steps: 10, bevelEnabled: false, curveSegments: 28 }).rotateX(-Math.PI / 2);
+  {
+    // narrower below, and a bow that leans forward as it rises
+    const p = hull.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const up = clamp(p.getY(i) / H);
+      const bow = clamp((p.getX(i) - 0.9) / 1.55);
+      p.setZ(i, p.getZ(i) * (0.66 + 0.34 * Math.sqrt(up)));
+      p.setX(i, p.getX(i) - bow * (1 - up) * 0.55);
+      p.setY(i, p.getY(i) + bow * bow * up * 0.2);
+    }
+    hull.computeVertexNormals();
+  }
+  s.add(hull, s.glass('#8d79ff', { clear: 0.25, glow: 0.14, side: THREE.DoubleSide }), 0, -0.22, 0, ship);
+  const railing = hullShape(0.57, 2.31, 1.2, 2.47).getSpacedPoints(140).slice(0, -1).map((p) => {
+    const bow = clamp((p.x - 0.9) / 1.55);
+    return [p.x, H - 0.2 + bow * bow * 0.2, p.y];
+  });
+  s.add(s.tube(railing, 0.02, true, 0.2), s.neon(1.5), 0, 0, 0, ship);
+  const DECK = H - 0.22;
+  // containers, stacked in rows
+  const tints = ['#a97bff', '#4f86ff', '#7a3fff', '#9fc0ff', '#c48bff'];
+  const stacks = [3, 3, 2, 3, 2];
+  stacks.forEach((tall, i) => {
+    for (const side of [-1, 1]) {
+      const n = side > 0 && i % 2 ? tall - 1 : tall;
+      for (let j = 0; j < n; j++) {
+        s.add(s.box(0.47, 0.23, 0.44, 0.035), s.glass(tints[(i * 2 + j + (side > 0 ? 1 : 0)) % 5], { clear: 0.2, glow: 0.3, edge: 0.5 }), -0.82 + i * 0.52, DECK + 0.125 + j * 0.245, side * 0.235, ship);
+      }
+    }
+  });
+  // the bridge at the stern
+  const pale = s.solid('#dcd2ff', { glow: 0.16 });
+  s.add(s.box(0.62, 0.95, 0.94, 0.07), pale, -1.62, DECK + 0.47, 0, ship);
+  s.add(s.box(0.5, 0.26, 1.16, 0.05), pale, -1.58, DECK + 1.06, 0, ship);
+  s.add(s.box(0.02, 0.13, 1.04, 0.01), s.light('#8fc2ff', 2.1), -1.32, DECK + 1.08, 0, ship);
+  for (const y of [0.3, 0.55]) for (const z of [-0.3, -0.1, 0.1, 0.3]) s.add(s.box(0.02, 0.09, 0.1, 0.01), s.light('#8fc2ff', 1.5), -1.3, DECK + y, z, ship);
+  for (const y of [0.3, 0.6]) for (const x of [-1.8, -1.62, -1.44]) s.add(s.box(0.09, 0.09, 0.02, 0.01), s.light('#8fc2ff', 1.5), x, DECK + y, 0.475, ship);
+  s.add(new THREE.CylinderGeometry(0.15, 0.18, 0.5, 28), s.solid(VIOLET, { glow: 0.3 }), -2.02, DECK + 0.95, 0, ship);
+  s.add(new THREE.TorusGeometry(0.165, 0.022, 10, 32).rotateX(Math.PI / 2), s.neon(2), -2.02, DECK + 1.06, 0, ship);
+  s.add(new THREE.CylinderGeometry(0.025, 0.035, 0.62, 12), pale, -1.56, DECK + 1.48, 0, ship);
+  const radar = s.group(-1.56, DECK + 1.8, 0, ship);
+  s.add(s.box(0.66, 0.08, 0.07, 0.03), s.light('#cdbcff', 1.7), 0, 0, 0, radar);
+
+  // foam thrown off the bow, sliding back along the hull
+  const foam = Array.from({ length: 26 }, (_, i) => ({ m: s.add(new THREE.SphereGeometry(0.05, 12, 10), s.light('#c9d6ff', 1.5), 0, 0, 0, line), side: i % 2 ? 1 : -1, from: (i * 0.618) % 1, off: ((i * 7) % 5) / 5 }));
+
+  // ---- the pin above it, and its signal on the water
+  const pin = s.group(0.75, 0, 0, line);
+  const outline = new THREE.Shape();
+  outline.absarc(0, 0.62, 0.36, -0.5, Math.PI + 0.5).quadraticCurveTo(-0.12, 0.22, 0, 0).quadraticCurveTo(0.12, 0.22, Math.cos(-0.5) * 0.36, 0.62 + Math.sin(-0.5) * 0.36);
+  outline.holes.push(new THREE.Path().absarc(0, 0.62, 0.15, 0, TAU, true));
+  const pinBody = new THREE.ExtrudeGeometry(outline, { depth: 0.14, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 4, curveSegments: 40 }).translate(0, 0, -0.07);
+  s.add(pinBody, s.glass(LILAC, { clear: 0.3, glow: 0.45 }), 0, 0, 0, pin);
+  s.add(new THREE.TorusGeometry(0.16, 0.028, 12, 40), s.light('#b59bff', 2.4), 0, 0.62, 0.09, pin);
+  s.halo('#7a4dff', 2.2, 0.5, 0, 0.6, 0, pin);
+  const waves = [0, 1, 2].map(() => s.add(new THREE.TorusGeometry(1, 0.012, 8, 120).rotateX(Math.PI / 2), s.light('#86a8ff', 1.8, { transparent: true, depthWrite: false }), 0, 0.42, 0, line));
+
+  // ---- the satellite that sees it
+  const sat = s.group(-3.1, 3.85, -0.6);
+  sat.rotation.set(0.3, 0.45, -0.3);
+  s.add(s.box(0.42, 0.42, 0.5, 0.08), s.solid(MILK, { glow: 0.14 }), 0, 0, 0, sat);
+  for (const side of [-1, 1]) {
+    s.add(new THREE.CylinderGeometry(0.02, 0.02, 0.24, 8).rotateZ(Math.PI / 2), pale, side * 0.32, 0, 0, sat);
+    s.add(s.box(0.78, 0.03, 0.44, 0.015), s.glass(BLUE, { clear: 0.3, glow: 0.4 }), side * 0.82, 0, 0, sat);
+    for (const x of [-0.19, 0, 0.19]) s.add(s.box(0.012, 0.04, 0.44, 0.005), s.light('#9db4ff', 1.2), side * 0.82 + x, 0, 0, sat);
+  }
+  s.add(new THREE.SphereGeometry(0.07, 16, 12), s.light('#d9ccff', 2.2), 0, -0.28, 0, sat);
+  const from = new THREE.Vector3();
+  const to = new THREE.Vector3();
+  const signal = Array.from({ length: 9 }, () => s.add(new THREE.SphereGeometry(0.035, 12, 10), s.light('#b9c8ff', 2.2)));
+
+  return {
+    view: { high: 1.35, far: 21.5, pitch: 0.34 },
+    move(k) {
+      roll(k);
+      const tiltAt = (x) => swell(x, 0, k);
+      ship.position.y = (tiltAt(-1.4) + tiltAt(1.4) + tiltAt(0)) / 3 + 0.02;
+      ship.rotation.z = Math.atan2(tiltAt(1.6) - tiltAt(-1.6), 3.2) * 0.9;
+      ship.rotation.x = Math.sin(k * TAU + 0.6) * 0.03;
+      radar.rotation.y = k * TAU * 3;
+      dots.forEach((d, i) => {
+        // they pass in front of the ship, on the side we look from
+        const x = (wrap((i - k * 6) / 18) - 0.5) * 18 * GAP;
+        const z = 1.2;
+        d.position.set(x, swell(x, z, k) + 0.012, z);
+        d.scale.setScalar(Math.max(0.001, ease(Math.abs(x), 3.6, 3.1)));
+      });
+      foam.forEach(({ m, side, from, off }) => {
+        const f = wrap(k * 3 + from);
+        const x = 1.75 - f * 4.1;
+        const z = side * (0.12 + 0.4 * ease(f, 0, 0.3) + f * 0.16 + off * 0.1);
+        m.position.set(x, swell(x, z, k) + 0.01, z);
+        m.scale.setScalar(Math.max(0.001, Math.sin(Math.sqrt(f) * Math.PI) * (0.35 + off * 0.5)));
+      });
+      buoys.forEach((g, i) => {
+        const x = (wrap(i / 2 + 0.2 - k / 2) - 0.5) * 7.2;
+        g.position.set(x, swell(x, -1.35, k) - 0.05, -1.35);
+        g.scale.setScalar(Math.max(0.001, ease(Math.abs(x), 3.55, 3.1)));
+        g.rotation.z = Math.sin(k * TAU * 2 + i) * 0.12;
+      });
+      pin.position.y = 2.05 + Math.sin(k * TAU * 2) * 0.09;
+      pin.rotation.y = Math.sin(k * TAU) * 0.35 - spin;
+      waves.forEach((m, i) => {
+        const f = wrap(k * 2 + i / 3);
+        m.scale.set(0.5 + f * 1.25, 1, 0.5 + f * 1.25);
+        m.position.set(0.1, 0.43, 0);
+        m.material.opacity = Math.sin(f * Math.PI) * 0.75;
+      });
+      sat.position.y = 3.85 + Math.sin(k * TAU + 1) * 0.08;
+      sat.localToWorld(from.set(0, -0.34, 0));
+      s.world.worldToLocal(from);
+      radar.localToWorld(to.set(0, 0.1, 0));
+      s.world.worldToLocal(to);
+      signal.forEach((m, i) => {
+        const f = wrap(k * 2 + i / signal.length);
+        m.position.lerpVectors(from, to, f);
+        m.scale.setScalar(Math.max(0.001, Math.sin(f * Math.PI)));
+      });
+    },
+  };
+}
+
+export const services = { transformation, agents, creative, strategy, technology, digitalization, marine };

@@ -7,6 +7,9 @@ import { services } from '../data/services';
 import { ToolMark } from '../components/ToolMark';
 import { TransitionLink } from '../components/TransitionLink';
 
+/** An odd one at the end takes the whole row, picture beside words. */
+const alone = (i: number) => i === services.length - 1 && i % 2 === 0;
+
 export function Services() {
   return (
     <PageShell
@@ -18,14 +21,16 @@ export function Services() {
           <span className="italic">to move you forward</span>
         </>
       }
-      intro="Six services, one team. Most people start with one and add another when they need it."
+      intro="Seven services, one team. Most people start with one and add another when they need it."
       nextId="work"
     >
       <div className="grid gap-8 lg:grid-cols-2 lg:gap-10">
         {services.map((service, i) => (
-          <Reveal key={service.slug} delay={(i % 2) * 0.1} className="h-full">
-            <article className="glass group relative flex h-full flex-col overflow-hidden rounded-[2.5rem]">
-              <div className="aspect-[16/10] overflow-hidden bg-[#08051e]">
+          <Reveal key={service.slug} delay={(i % 2) * 0.1} className={`h-full ${alone(i) ? 'lg:col-span-2' : ''}`}>
+            <article
+              className={`glass group relative flex h-full flex-col overflow-hidden rounded-[2.5rem] ${alone(i) ? 'lg:flex-row' : ''}`}
+            >
+              <div className={`aspect-[16/10] overflow-hidden bg-[#08051e] ${alone(i) ? 'lg:w-1/2 lg:shrink-0' : ''}`}>
                 <div className="h-full w-full transition-transform duration-[1200ms] ease-out group-hover:scale-105">
                   <SceneFilm of="services" slug={service.slug} />
                 </div>

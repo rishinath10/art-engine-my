@@ -129,12 +129,16 @@ export function ServiceDetail() {
               See packages and prices
               <ArrowRight size={14} aria-hidden="true" />
             </TransitionLink>
-            <h3 className={`mt-10 ${name}`}>Tools we often use</h3>
-            <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-4">
-              {service.tools.map((tool, i) => (
-                <ToolMark key={tool} id={tool} index={i} />
-              ))}
-            </div>
+            {service.tools.length > 0 && (
+              <>
+                <h3 className={`mt-10 ${name}`}>Tools we often use</h3>
+                <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-4">
+                  {service.tools.map((tool, i) => (
+                    <ToolMark key={tool} id={tool} index={i} />
+                  ))}
+                </div>
+              </>
+            )}
           </Block>
 
           <Block title="Questions people ask">
