@@ -454,7 +454,7 @@ export const serviceDetails: Record<string, ServiceDetail> = {
     parts: [
       {
         title: 'Live AIS tracking',
-        body: 'We work with AIS data to put every vessel on one map, with its position, its route and where it has been. The office can answer "where is she now?" without calling the ship.',
+        body: 'We take in AIS data from both land stations and satellites and put every vessel on one map, with its position, its route and where it has been. The office can answer "where is she now?" without calling the ship.',
       },
       {
         title: 'Vessel reporting',
@@ -495,7 +495,7 @@ export const serviceDetails: Record<string, ServiceDetail> = {
       },
       {
         q: 'Does AIS tracking work far from shore?',
-        a: 'Receivers on land only hear ships that are fairly near the coast. Further out, the signal is picked up by satellite, and positions may arrive less often. We look at where your vessels sail and tell you which coverage you need.',
+        a: 'Yes. We use both land and satellite AIS. Receivers on land follow ships near the coast, and satellites pick up the signal further out at sea, where positions may arrive less often.',
       },
       {
         q: 'Do you support the ships as well as the office?',
