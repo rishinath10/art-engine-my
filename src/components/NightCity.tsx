@@ -11,6 +11,7 @@ export function NightCity({ still = false }: { still?: boolean }) {
   const video = useRef<HTMLVideoElement>(null);
   const [src, setSrc] = useState<string>();
   const [playing, setPlaying] = useState(false);
+  const [away, setAway] = useState(false);
 
   useEffect(() => {
     const saving = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
@@ -28,9 +29,18 @@ export function NightCity({ still = false }: { still?: boolean }) {
     const el = video.current;
     if (!el || !src) return;
     // A phone saving its battery refuses; the picture stays.
-    if (still) el.pause();
+    if (still || away) el.pause();
     else el.play().catch(() => undefined);
-  }, [src, still]);
+  }, [src, still, away]);
+
+  // no need to run while you read further down
+  useEffect(() => {
+    const el = video.current;
+    if (!el) return;
+    const seen = new IntersectionObserver(([entry]) => setAway(!entry.isIntersecting));
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, [src]);
 
   return (
     <div className="night-city" aria-hidden="true">

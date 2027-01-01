@@ -1,4 +1,4 @@
-/* The homepage at night. One screen, nothing to scroll: a column on phones,
+/* The homepage at night. First one full screen: a column on phones,
    and from 1024px (or on a phone held sideways) words left, city right. */
 .night {
   /* also the colour around the city in the film */
@@ -15,7 +15,8 @@
   font-family: var(--font-sans);
 }
 
-.night :focus-visible {
+.night :focus-visible,
+.dusk :focus-visible {
   outline-color: #c9b6ff;
 }
 
@@ -337,6 +338,330 @@
 
   .night-words h1 {
     font-size: min(6.4vw, 9.4vh);
+  }
+}
+
+/* Further down: the same night, all words. */
+.dusk {
+  --line: rgba(255, 255, 255, 0.14);
+  --soft: #b9bfe6;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: clamp(5.5rem, 11vw, 9.5rem);
+  padding: clamp(4rem, 9vw, 8rem) max(1.5rem, 5.5vw) 0;
+  overflow: hidden;
+  background:
+    radial-gradient(60rem 42rem at 92% 6%, rgba(104, 70, 240, 0.2), transparent 70%),
+    radial-gradient(56rem 44rem at 0% 58%, rgba(44, 84, 232, 0.16), transparent 70%),
+    #08051e;
+  color: #f4f2ff;
+  font-family: var(--font-sans);
+  font-weight: 300;
+}
+
+.dusk > * {
+  width: 100%;
+  min-width: 0;
+  max-width: 84rem;
+  margin-inline: auto;
+}
+
+.dusk h2 {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4.4vw, 3.5rem);
+  font-weight: 300;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.dusk h3 {
+  font-family: var(--font-display);
+  font-weight: 300;
+}
+
+.dusk em {
+  padding-right: 0.06em;
+  background: linear-gradient(100deg, #cbaaff, #86a8ff);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.dusk section p {
+  color: var(--soft);
+  font-size: 0.9375rem;
+  line-height: 1.8;
+}
+
+.dusk-open h2 {
+  max-width: 19em;
+}
+
+.dusk-open h2 + p {
+  max-width: 40rem;
+  margin-top: 1.8rem;
+  font-size: clamp(1rem, 1.3vw, 1.15rem);
+}
+
+.dusk-open dl {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2.2rem 1.5rem;
+  margin: clamp(3rem, 6vw, 5rem) 0 0;
+  padding-top: 2.2rem;
+  border-top: 1px solid var(--line);
+}
+
+.dusk-open dl div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+
+.dusk-open dt {
+  margin-top: 0.4rem;
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+
+.dusk-open dd {
+  margin: 0;
+  font-size: clamp(2rem, 4.4vw, 3.4rem);
+  font-weight: 300;
+  line-height: 1.1;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.dusk-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.8rem 2rem;
+  margin-bottom: clamp(1.8rem, 3.6vw, 3rem);
+}
+
+.dusk-head a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0;
+  color: #cdbcff;
+  font-size: 0.9375rem;
+  transition: color 0.3s;
+}
+
+.dusk-head a:hover {
+  color: #fff;
+}
+
+.dusk-list {
+  border-top: 1px solid var(--line);
+}
+
+.dusk-list a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.3rem 1.5rem;
+  padding: clamp(1.2rem, 2.2vw, 1.9rem) 0;
+  border-bottom: 1px solid var(--line);
+  transition:
+    border-color 0.4s,
+    padding 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dusk-list h3 {
+  font-size: clamp(1.6rem, 3.2vw, 2.5rem);
+  line-height: 1.15;
+  transition: color 0.4s;
+}
+
+.dusk-list p {
+  grid-column: 1;
+}
+
+.dusk-list svg {
+  grid-area: 1 / 2 / span 2;
+  color: #cdbcff;
+}
+
+.dusk-list a:hover {
+  padding-left: 0.9rem;
+  border-color: #8f6bff;
+}
+
+.dusk-list a:hover h3 {
+  color: #d6c5ff;
+}
+
+.dusk-prices {
+  display: grid;
+  gap: 1rem;
+}
+
+.dusk-prices li {
+  padding: 1.7rem 1.6rem 1.8rem;
+  border: 1px solid rgba(255, 255, 255, 0.17);
+  border-radius: 1.6rem;
+  background: linear-gradient(140deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.03));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.dusk-prices h3 {
+  font-size: 1.5rem;
+}
+
+.dusk-prices strong {
+  display: block;
+  margin: 0.8rem 0 0.7rem;
+  font-size: 2.1rem;
+  font-weight: 300;
+  line-height: 1.1;
+}
+
+.dusk-note {
+  margin-top: 1.6rem;
+}
+
+.dusk-work {
+  display: grid;
+  gap: 2.6rem 2rem;
+}
+
+.dusk-work a > div {
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border-radius: 1.6rem;
+}
+
+.dusk-work h3 {
+  margin-top: 1.2rem;
+  font-size: clamp(1.5rem, 2.4vw, 1.9rem);
+  transition: color 0.4s;
+}
+
+.dusk-work a:hover h3 {
+  color: #d6c5ff;
+}
+
+.dusk-work p {
+  max-width: 34rem;
+  margin-top: 0.3rem;
+}
+
+.dusk-steps {
+  display: grid;
+  gap: 2.2rem 2.4rem;
+}
+
+.dusk-steps li {
+  padding-top: 1.3rem;
+  border-top: 1px solid var(--line);
+}
+
+.dusk-steps span {
+  color: #cdbcff;
+  font-size: 0.875rem;
+}
+
+.dusk-steps h3 {
+  margin: 0.5rem 0 0.6rem;
+  font-size: 1.7rem;
+}
+
+.dusk-end {
+  text-align: center;
+}
+
+.dusk-end p {
+  margin-top: 1.1rem;
+}
+
+.dusk-end div > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.9rem;
+  margin-top: 2.2rem;
+}
+
+/* the two neon pills from the end of the film */
+.dusk-end a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3.1rem;
+  padding: 0 1.7rem;
+  border: 1.5px solid #c47aff;
+  border-radius: 99px;
+  box-shadow:
+    0 0 1.5rem rgba(168, 31, 255, 0.45),
+    inset 0 0 1rem rgba(168, 31, 255, 0.22);
+  transition: box-shadow 0.4s;
+}
+
+.dusk-end a + a {
+  border-color: #70a4ff;
+  box-shadow:
+    0 0 1.5rem rgba(20, 80, 255, 0.5),
+    inset 0 0 1rem rgba(20, 80, 255, 0.24);
+}
+
+.dusk-end a:hover {
+  box-shadow:
+    0 0 2.6rem rgba(140, 90, 255, 0.8),
+    inset 0 0 1.2rem rgba(140, 90, 255, 0.4);
+}
+
+.dusk footer {
+  margin-top: 0;
+}
+
+@media (min-width: 700px) {
+  .dusk-open dl,
+  .dusk-steps {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .dusk-list a {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) auto;
+  }
+
+  .dusk-list p {
+    grid-column: 2;
+  }
+
+  .dusk-list svg {
+    grid-area: 1 / 3;
+  }
+
+  .dusk-prices {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .dusk-work {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .dusk-faq {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr);
+    gap: 4rem;
+  }
+
+  .dusk-faq .dusk-head {
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has([data-night]) {
+    scroll-behavior: smooth;
   }
 }
 

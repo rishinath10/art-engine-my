@@ -1,5 +1,6 @@
 import { projects } from './projects';
 import { insights } from './insights';
+import { serviceDetails } from './service-details';
 
 export interface PageMeta {
   title: string;
@@ -7,13 +8,12 @@ export interface PageMeta {
 }
 
 const SITE = 'Art Engine My';
-const TAGLINE = 'Creativity. Technology. Digitalization.';
 
 const staticMeta: Record<string, PageMeta> = {
   '/': {
-    title: `${SITE} | ${TAGLINE}`,
+    title: `Website Design, Branding & AI in Kuala Lumpur — ${SITE}`,
     description:
-      'A creative technology and digitalization partner in Kuala Lumpur, helping businesses transform ideas into meaningful digital experiences.',
+      'A creative technology studio in Kuala Lumpur since 2018. Websites from RM 750, branding, AI agents and automation for small businesses in Malaysia.',
   },
   '/about': {
     title: `About Us — ${SITE}`,
@@ -21,9 +21,19 @@ const staticMeta: Record<string, PageMeta> = {
       'The vision, mission and values of Art Engine My Solutions, a creative technology partner in Kuala Lumpur since 2018, and how we work with our clients.',
   },
   '/services': {
-    title: `Services — ${SITE}`,
+    title: `Web Design, AI & Digitalization Services in KL — ${SITE}`,
     description:
-      'Digital transformation, agentic AI solutions, creative digital experiences, strategy and consulting, technology solutions and business digitalization.',
+      'Six services from one team in Kuala Lumpur: websites and branding, AI agents, business digitalization, custom software, digital strategy and transformation.',
+  },
+  '/packages': {
+    title: `Website Packages & Prices in Malaysia — ${SITE}`,
+    description:
+      'Websites from RM 750, business websites at RM 1,500, online stores at RM 2,500 and monthly care from RM 150. Compare what each package includes.',
+  },
+  '/faq': {
+    title: `Questions & Answers — ${SITE}`,
+    description:
+      'How much a website costs, how to pay, what we need from you, who owns the work and how to cancel. Plain answers from Art Engine My Solutions.',
   },
   '/work': {
     title: `Our Work — ${SITE}`,
@@ -74,6 +84,9 @@ const fallback: PageMeta = staticMeta['/'];
 export function metaForPath(pathname: string): PageMeta {
   const path = pathname.length > 1 ? pathname.replace(/\/$/, '') : pathname;
   if (staticMeta[path]) return staticMeta[path];
+
+  const detail = path.startsWith('/services/') && serviceDetails[path.slice('/services/'.length)];
+  if (detail) return { title: `${detail.metaTitle} — ${SITE}`, description: detail.metaDescription };
 
   const project = projects.find((p) => `/work/${p.slug}` === path);
   if (project) {

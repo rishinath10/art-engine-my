@@ -75,4 +75,6 @@ ErrorDocument 404 /404.html
   AddType video/mp4 .mp4
   AddType image/webp .webp
   AddType application/xml .xml
+  # the plain text versions carry curly quotes and dashes
+  AddCharset utf-8 .txt .xml
 </IfModule>

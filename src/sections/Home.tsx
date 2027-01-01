@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { MapPin, Play } from 'lucide-react';
+import { ArrowDown, MapPin, Play } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { HomeMore } from '../components/HomeMore';
 import { Logo } from '../components/Logo';
 import { NightCity } from '../components/NightCity';
 import { PageTransition } from '../components/PageTransition';
@@ -42,61 +43,65 @@ export function Home() {
 
   return (
     <PageTransition>
-      <main className="night" data-night>
-        <NightCity still={storyOpen} />
-        <div className="night-haze" aria-hidden="true" />
+      <main data-night>
+        <section className="night">
+          <NightCity still={storyOpen} />
+          <div className="night-haze" aria-hidden="true" />
 
-        <motion.div {...rise(0)} className="night-logo">
-          <Logo className="w-full brightness-0 invert" />
-        </motion.div>
+          <motion.div {...rise(0)} className="night-logo">
+            <Logo className="w-full brightness-0 invert" />
+          </motion.div>
 
-        <div className="night-words">
-          <motion.h1 {...rise(0.1)}>
-            Different <br className="night-break" />
-            Ideas <br />
-            Brighter <br className="night-break" />
-            <span>Tomorrows.</span>
-          </motion.h1>
-          <motion.p {...rise(0.25)}>
-            We blend creativity, technology and strategy to build digital experiences that drive real
-            impact.
-          </motion.p>
-        </div>
+          <div className="night-words">
+            <motion.h1 {...rise(0.1)}>
+              Different <br className="night-break" />
+              Ideas <br />
+              Brighter <br className="night-break" />
+              <span>Tomorrows.</span>
+            </motion.h1>
+            <motion.p {...rise(0.25)}>
+              We blend creativity, technology and strategy to build digital experiences that drive real
+              impact.
+            </motion.p>
+          </div>
 
-        <motion.button
-          {...rise(0.35)}
-          type="button"
-          className="night-story group"
-          data-cursor="PLAY"
-          onClick={playStory}
-          aria-label={STORY_VIDEO_URL ? 'Watch our story' : 'Read our story'}
-        >
-          <span className="transition-transform duration-500 group-hover:scale-110">
-            <Play size={12} fill="currentColor" />
-          </span>
-          Watch Our Story
-        </motion.button>
+          <motion.button
+            {...rise(0.35)}
+            type="button"
+            className="night-story group"
+            data-cursor="PLAY"
+            onClick={playStory}
+            aria-label={STORY_VIDEO_URL ? 'Watch our story' : 'Read our story'}
+          >
+            <span className="transition-transform duration-500 group-hover:scale-110">
+              <Play size={12} fill="currentColor" />
+            </span>
+            Watch Our Story
+          </motion.button>
 
-        <motion.nav {...rise(0.45)} className="night-menu" aria-label="Main">
-          {navNodes.map((node) => (
-            <TransitionLink key={node.id} to={node.path} data-cursor="OPEN">
-              {node.label}
-            </TransitionLink>
-          ))}
-        </motion.nav>
+          <motion.nav {...rise(0.45)} className="night-menu" aria-label="Main">
+            {navNodes.map((node) => (
+              <TransitionLink key={node.id} to={node.path} data-cursor="OPEN">
+                {node.label}
+              </TransitionLink>
+            ))}
+          </motion.nav>
 
-        <motion.div {...rise(0.6)} className="night-foot">
-          <span>
-            <MapPin size={12} aria-hidden="true" />
-            Kuala Lumpur
-          </span>
-          <span>
-            <SocialLinks className="gap-4" />
-            <TransitionLink to="/privacy" data-cursor="OPEN">
-              Privacy
-            </TransitionLink>
-          </span>
-        </motion.div>
+          <motion.div {...rise(0.6)} className="night-foot">
+            <span>
+              <MapPin size={12} aria-hidden="true" />
+              Kuala Lumpur
+            </span>
+            <span>
+              <SocialLinks className="gap-4" />
+              <a href="#more" data-cursor="MORE">
+                More
+                <ArrowDown size={12} aria-hidden="true" />
+              </a>
+            </span>
+          </motion.div>
+        </section>
+        <HomeMore />
       </main>
       {STORY_VIDEO_URL && <StoryModal open={storyOpen} onClose={() => setStoryOpen(false)} />}
     </PageTransition>

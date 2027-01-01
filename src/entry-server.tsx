@@ -7,7 +7,11 @@ export { staticPaths, errorPath, clientPaths } from './routes';
 export { metaForPath } from './data/meta';
 export { SITE_URL, SITE_NAME, OG_IMAGE, LOGO_URL } from './data/site';
 export { schemasForPath } from './data/schema';
-export { products } from './data/shop';
+export { products, formatPrice } from './data/shop';
+export { services } from './data/services';
+export { projects } from './data/projects';
+export { insights } from './data/insights';
+export { company, legal } from './data/site';
 
 /**
  * Renders a route to HTML at build time. Effects don't run here, so anything

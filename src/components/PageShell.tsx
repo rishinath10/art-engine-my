@@ -28,7 +28,7 @@ export function PageShell({ eyebrow, title, intro, children, nextId }: PageShell
         <main
           id="main"
           tabIndex={-1}
-          className="relative z-10 px-6 pb-28 pt-28 outline-none md:px-14 md:pt-32 lg:px-24 lg:pt-36"
+          className="relative z-10 px-6 pt-28 outline-none md:px-14 md:pt-32 lg:px-24 lg:pt-36"
         >
           <header className="max-w-4xl">
             <motion.p
@@ -90,9 +90,7 @@ export function PageShell({ eyebrow, title, intro, children, nextId }: PageShell
               <p className="mt-2 font-serif text-sm italic text-muted">{next.previewText}</p>
             </motion.div>
           )}
-          <div className="mt-16">
-            <SiteFooter />
-          </div>
+          <SiteFooter />
         </main>
       </div>
     </PageTransition>

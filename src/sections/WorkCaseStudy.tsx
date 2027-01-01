@@ -31,7 +31,7 @@ export function WorkCaseStudy() {
         <main
           id="main"
           tabIndex={-1}
-          className="relative z-10 px-6 pb-28 pt-28 outline-none md:px-14 md:pt-32 lg:px-24 lg:pt-36"
+          className="relative z-10 px-6 pt-28 outline-none md:px-14 md:pt-32 lg:px-24 lg:pt-36"
         >
           <TransitionLink
             to="/work"
@@ -136,7 +136,7 @@ export function WorkCaseStudy() {
               />
             </TransitionLink>
           </div>
-        <SiteFooter />
+          <SiteFooter />
         </main>
       </div>
     </PageTransition>

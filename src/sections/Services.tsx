@@ -24,7 +24,7 @@ export function Services() {
       <div className="grid gap-8 lg:grid-cols-2 lg:gap-10">
         {services.map((service, i) => (
           <Reveal key={service.slug} delay={(i % 2) * 0.1} className="h-full">
-            <article className="glass group flex h-full flex-col overflow-hidden rounded-[2.5rem]">
+            <article className="glass group relative flex h-full flex-col overflow-hidden rounded-[2.5rem]">
               <div className="aspect-[16/10] overflow-hidden bg-[#08051e]">
                 <div className="h-full w-full transition-transform duration-[1200ms] ease-out group-hover:scale-105">
                   <SceneFilm of="services" slug={service.slug} />
@@ -33,7 +33,13 @@ export function Services() {
 
               <div className="flex flex-1 flex-col p-8 md:p-10">
                 <h2 className="font-display text-[clamp(1.7rem,2.8vw,2.3rem)] font-light leading-tight text-navy">
-                  {service.title}
+                  <TransitionLink
+                    to={`/services/${service.slug}`}
+                    data-cursor="OPEN"
+                    className="transition-colors duration-500 after:absolute after:inset-0 after:content-[''] group-hover:text-purple"
+                  >
+                    {service.title}
+                  </TransitionLink>
                 </h2>
                 <p className="mt-2 font-serif text-[16px] italic text-navy/65">{service.tagline}</p>
                 <p className="mt-5 font-sans text-[14px] font-light leading-[1.85] text-muted">
@@ -52,11 +58,16 @@ export function Services() {
                   ))}
                 </ul>
 
-                <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-4 pt-8">
+                {/* above the card's link, so that the marks keep their own hover */}
+                <div className="relative z-10 mt-auto flex flex-wrap items-center gap-x-5 gap-y-4 self-start pt-8">
                   {service.tools.map((tool, ti) => (
                     <ToolMark key={tool} id={tool} index={ti} />
                   ))}
                 </div>
+                <p aria-hidden="true" className="mt-7 flex items-center gap-2 font-sans text-[13px] text-navy transition-colors duration-500 group-hover:text-purple">
+                  Read more
+                  <ArrowUpRight size={15} className="transition-transform duration-500 group-hover:translate-x-1 group-hover:-translate-y-1" />
+                </p>
               </div>
             </article>
           </Reveal>

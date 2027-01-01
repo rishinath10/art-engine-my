@@ -2,6 +2,7 @@ import { Reveal } from '../Reveal';
 import { ProductCard } from './ProductCard';
 import { QuoteForm } from './QuoteForm';
 import { products, productGroups } from '../../data/shop';
+import { TransitionLink } from '../TransitionLink';
 import { useShop } from '../../lib/checkout';
 
 /**
@@ -27,6 +28,13 @@ export function ShopSection() {
           Fixed scope, fixed price, no quote needed. Prices are in ringgit and are what you
           pay — there is no tax added at checkout.
         </p>
+        <TransitionLink
+          to="/packages"
+          data-cursor="OPEN"
+          className="mt-5 inline-block border-b border-purple/40 pb-1 font-sans text-[14px] text-navy transition-colors hover:text-purple"
+        >
+          Compare the packages
+        </TransitionLink>
         {shop?.test && (
           <p role="status" className="mt-6 inline-block rounded-full bg-navy px-5 py-2.5 font-sans text-[13px] text-white">
             Test mode: only you can see this, and no real money is taken.

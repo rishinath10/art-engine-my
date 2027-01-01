@@ -2,6 +2,9 @@ import type { ReactElement } from 'react';
 import { Home } from './sections/Home';
 import { About } from './sections/About';
 import { Services } from './sections/Services';
+import { ServiceDetail } from './sections/ServiceDetail';
+import { Packages } from './sections/Packages';
+import { Questions } from './sections/Questions';
 import { Work } from './sections/Work';
 import { WorkCaseStudy } from './sections/WorkCaseStudy';
 import { Insights } from './sections/Insights';
@@ -15,6 +18,7 @@ import { CheckoutSuccess } from './sections/CheckoutSuccess';
 import { NotFound } from './sections/NotFound';
 import { projects } from './data/projects';
 import { insights } from './data/insights';
+import { services } from './data/services';
 
 export interface AppRoute {
   path: string;
@@ -25,6 +29,9 @@ export const appRoutes: AppRoute[] = [
   { path: '/', element: <Home /> },
   { path: '/about', element: <About /> },
   { path: '/services', element: <Services /> },
+  { path: '/services/:slug', element: <ServiceDetail /> },
+  { path: '/packages', element: <Packages /> },
+  { path: '/faq', element: <Questions /> },
   { path: '/work', element: <Work /> },
   { path: '/work/:slug', element: <WorkCaseStudy /> },
   { path: '/insights', element: <Insights /> },
@@ -44,6 +51,9 @@ export const staticPaths: string[] = [
   '/',
   '/about',
   '/services',
+  ...services.map((s) => `/services/${s.slug}`),
+  '/packages',
+  '/faq',
   '/work',
   '/insights',
   '/contact',

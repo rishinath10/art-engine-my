@@ -14,6 +14,12 @@ const {
   metaForPath,
   schemasForPath,
   products,
+  formatPrice,
+  services,
+  projects,
+  insights,
+  company,
+  legal,
   SITE_URL,
   SITE_NAME,
   OG_IMAGE,
@@ -79,7 +85,7 @@ function buildHead(path, meta, { indexable }) {
       : '<meta name="robots" content="noindex, follow" />',
     `<meta property="og:site_name" content="${escape(SITE_NAME)}" />`,
     `<meta property="og:locale" content="en_MY" />`,
-    `<meta property="og:type" content="${path === '/' ? 'website' : 'article'}" />`,
+    `<meta property="og:type" content="${path.startsWith('/insights/') ? 'article' : 'website'}" />`,
     `<meta property="og:url" content="${url}" />`,
     `<meta property="og:title" content="${escape(meta.title)}" />`,
     `<meta property="og:description" content="${escape(meta.description)}" />`,
@@ -163,9 +169,116 @@ const sitemap =
 writeFileSync(join(dist, 'sitemap.xml'), sitemap);
 
 // --- robots.txt ------------------------------------------------------------
+// Everyone is welcome. The AI assistants are named because some of them look
+// for their own name before they read a site.
+const assistants = [
+  'GPTBot',
+  'OAI-SearchBot',
+  'ChatGPT-User',
+  'ClaudeBot',
+  'Claude-SearchBot',
+  'Claude-User',
+  'PerplexityBot',
+  'Perplexity-User',
+  'Google-Extended',
+  'Applebot-Extended',
+  'CCBot',
+  'meta-externalagent',
+];
 writeFileSync(
   join(dist, 'robots.txt'),
-  `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`,
+  `User-agent: *\nAllow: /\n\n` +
+    `${assistants.map((name) => `User-agent: ${name}`).join('\n')}\nAllow: /\n\n` +
+    `# Plain text versions: ${SITE_URL}/llms.txt and ${SITE_URL}/llms-full.txt\n` +
+    `Sitemap: ${SITE_URL}/sitemap.xml\n`,
+);
+
+// --- llms.txt and llms-full.txt --------------------------------------------
+// The site as plain text, for AI assistants: a short guide with links, and every
+// page in full. The second is read back from the pages just written, so it
+// always says what they say.
+const unescape = (text) =>
+  text
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#x27;/g, "'")
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&');
+
+function plainText(html) {
+  const main = html.match(/<main[\s\S]*<\/main>/)?.[0] ?? '';
+  return unescape(
+    main
+      .replace(/<!--[\s\S]*?-->/g, '')
+      .replace(/<(script|style|svg|nav|footer|button|form)\b[\s\S]*?<\/\1>/g, '')
+      // what a screen reader is not told is decoration here too
+      .replace(/<(span|p)\b[^>]*aria-hidden="true"[^>]*>[^<]*<\/\1>/g, '')
+      .replace(/<br[^>]*>/g, ' ')
+      .replace(/<h([1-4])\b[^>]*>([\s\S]*?)<\/h\1>/g, (_, level, inner) => `\n\n${'#'.repeat(+level + 1)} ${inner.replace(/\s+/g, ' ')}\n\n`)
+      .replace(/<tr\b[^>]*>([\s\S]*?)<\/tr>/g, (_, row) => `\n- ${(row.match(/<t[hd]\b[\s\S]*?<\/t[hd]>/g) ?? []).map((cell) => cell.replace(/<[^>]+>/g, ' ').trim()).filter(Boolean).join(' | ')}\n`)
+      .replace(/<li\b[^>]*>/g, '\n- ')
+      .replace(/<\/?(p|div|section|article|header|ul|ol|li|dl|dt|dd|a|summary|details|table|thead|tbody)\b[^>]*>/g, '\n')
+      .replace(/<[^>]+>/g, ''),
+  )
+    .split('\n')
+    .map((line) => line.replace(/\s+/g, ' ').trim())
+    .join('\n')
+    .replace(/^-\n+(?=[^\n#-])/gm, '- ')
+    .replace(/^-\n+(?=#)/gm, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+const link = (title, path, about) => `- [${title}](${absolute(path)}): ${about}`;
+const priceOf = (p) => `${formatPrice(p.amountSen)}${p.interval ? ' a month' : ' one-off'}`;
+const intro =
+  `# ${SITE_NAME}\n\n` +
+  `> ${SITE_NAME} (also called Art Engine, or Art Engine My) is a creative technology studio in Kuala Lumpur, Malaysia, working since ${company.founded}. It designs websites and brands, builds AI agents and automation, and helps small businesses move from paper and spreadsheets to simple digital systems.\n\n`;
+
+writeFileSync(
+  join(dist, 'llms.txt'),
+  intro +
+    [
+      `- Based in: ${legal.address}`,
+      `- Email: ${legal.email}`,
+      `- WhatsApp: ${legal.phone}`,
+      `- Experience: ${company.projects} projects for ${company.clients} clients since ${company.founded}`,
+      `- Countries served: ${company.countries.join(', ')}`,
+      `- Prices are in Malaysian ringgit (RM). No tax is added at checkout.`,
+    ].join('\n') +
+    `\n\n## Services\n\n${services.map((s) => link(s.title, `/services/${s.slug}`, s.tagline)).join('\n')}` +
+    `\n\n## Packages and prices\n\n${products.map((p) => `- ${p.name}: ${priceOf(p)}. ${p.tagline}`).join('\n')}\n` +
+    link('Compare the packages', '/packages', 'what each one includes, and what happens after you order') +
+    `\n\n## About and help\n\n` +
+    [
+      link('About us', '/about', 'vision, mission, values and how we work'),
+      link('Questions and answers', '/faq', 'prices, payment, timing, ownership, cancelling and support'),
+      link('Contact', '/contact', 'email, WhatsApp and a short form'),
+      link('Start a project', '/start-a-project', 'tell us what you need and get a reply within one business day'),
+    ].join('\n') +
+    `\n\n## Work\n\n${projects.map((p) => link(p.name, `/work/${p.slug}`, p.description)).join('\n')}` +
+    `\n\n## Articles\n\n${insights.map((a) => link(a.title, `/insights/${a.slug}`, a.excerpt)).join('\n')}` +
+    `\n\n## Optional\n\n` +
+    [
+      `- [Everything on this site in one text file](${SITE_URL}/llms-full.txt)`,
+      link('Terms of sale', '/terms', 'what you get, cancelling and refunds'),
+      link('Privacy notice', '/privacy', 'what the site collects'),
+    ].join('\n') +
+    '\n',
+);
+
+const forms = ['/start-a-project', '/contact'];
+writeFileSync(
+  join(dist, 'llms-full.txt'),
+  intro +
+    staticPaths
+      .filter((path) => !forms.includes(path))
+      .map((path) => {
+        const html = readFileSync(join(dist, path, 'index.html'), 'utf8');
+        return `---\n\nPage: ${absolute(path)}\n\n${plainText(html)}\n`;
+      })
+      .join('\n'),
 );
 
 // --- api/_catalogue.php ----------------------------------------------------
@@ -185,4 +298,4 @@ writeFileSync(
 );
 
 rmSync(join(root, 'dist-ssr'), { recursive: true, force: true });
-console.log(`prerendered ${written} pages + 404.html, sitemap.xml, robots.txt`);
+console.log(`prerendered ${written} pages + 404.html, sitemap.xml, robots.txt, llms.txt, llms-full.txt`);

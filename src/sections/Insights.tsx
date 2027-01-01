@@ -5,7 +5,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { PageShell } from '../components/PageShell';
 import { Reveal } from '../components/Reveal';
 import { SceneFilm } from '../components/SceneFilm';
-import { insights } from '../data/insights';
+import { insights, readTime } from '../data/insights';
 import { TransitionLink } from '../components/TransitionLink';
 
 export function Insights() {
@@ -35,7 +35,7 @@ export function Insights() {
         >
           <div>
             <p className="font-sans text-[10px] uppercase tracking-[0.24em] text-royal/70">
-              Latest · {lead.category} · {lead.readTime}
+              Latest · {lead.category} · {readTime(lead)}
             </p>
             <h2 className="mt-5 max-w-xl font-display text-[clamp(1.9rem,4vw,3rem)] font-light leading-[1.1] text-navy transition-colors duration-500 group-hover:text-purple">
               {lead.title}
@@ -62,21 +62,21 @@ export function Insights() {
               animate={{ scale: hovered === lead.slug ? 1.06 : 1 }}
               transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
             >
-              <SceneFilm of="insights" slug={lead.slug} />
+              <SceneFilm {...lead.film} />
             </motion.div>
           </motion.div>
         </TransitionLink>
       </Reveal>
 
-      <div className="mt-20 grid gap-12 md:grid-cols-2">
+      <div className="mt-20 grid gap-8 md:grid-cols-2 lg:gap-10">
         {rest.map((post, i) => (
-          <Reveal key={post.slug} delay={i * 0.1}>
+          <Reveal key={post.slug} delay={(i % 2) * 0.1} className="h-full">
             <TransitionLink
               to={`/insights/${post.slug}`}
               data-cursor="READ"
               onMouseEnter={() => setHovered(post.slug)}
               onMouseLeave={() => setHovered(null)}
-              className="glass group block overflow-hidden rounded-3xl p-6 transition-shadow duration-500 md:p-7"
+              className="glass group block h-full overflow-hidden rounded-3xl p-6 transition-shadow duration-500 md:p-7"
             >
               <motion.div
                 animate={{ y: hovered === post.slug ? -6 : 0 }}
@@ -88,12 +88,12 @@ export function Insights() {
                   animate={{ scale: hovered === post.slug ? 1.06 : 1 }}
                   transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
                 >
-                  <SceneFilm of="insights" slug={post.slug} />
+                  <SceneFilm {...post.film} />
                 </motion.div>
               </motion.div>
 
               <p className="mt-6 font-sans text-[10px] uppercase tracking-[0.24em] text-royal/70">
-                {post.category} · {post.readTime}
+                {post.category} · {readTime(post)}
               </p>
               <h2 className="mt-3 flex items-start justify-between gap-4 font-display text-[clamp(1.4rem,2.4vw,1.9rem)] font-light leading-tight text-navy transition-colors duration-500 group-hover:text-purple">
                 {post.title}
