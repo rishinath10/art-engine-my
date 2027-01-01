@@ -114,7 +114,10 @@ function writePage(path, { indexable = true } = {}) {
       /<meta\s+name="description"\s+content="[\s\S]*?"\s*\/?>/,
       `<meta name="description" content="${escape(meta.description)}" />`,
     )
-    .replace('name="theme-color" content="#F8F8FA"', path === '/' ? 'name="theme-color" content="#08051e"' : '$&')
+    .replace(
+      'name="theme-color" content="#F8F8FA"',
+      path === '/' ? 'name="theme-color" content="#08051e"' : '$&',
+    )
     .replace('</head>', `${fontPreloads}${buildHead(path, meta, { indexable })}</head>`);
 
   return page;
@@ -215,10 +218,23 @@ function plainText(html) {
       // what a screen reader is not told is decoration here too
       .replace(/<(span|p)\b[^>]*aria-hidden="true"[^>]*>[^<]*<\/\1>/g, '')
       .replace(/<br[^>]*>/g, ' ')
-      .replace(/<h([1-4])\b[^>]*>([\s\S]*?)<\/h\1>/g, (_, level, inner) => `\n\n${'#'.repeat(+level + 1)} ${inner.replace(/\s+/g, ' ')}\n\n`)
-      .replace(/<tr\b[^>]*>([\s\S]*?)<\/tr>/g, (_, row) => `\n- ${(row.match(/<t[hd]\b[\s\S]*?<\/t[hd]>/g) ?? []).map((cell) => cell.replace(/<[^>]+>/g, ' ').trim()).filter(Boolean).join(' | ')}\n`)
+      .replace(
+        /<h([1-4])\b[^>]*>([\s\S]*?)<\/h\1>/g,
+        (_, level, inner) => `\n\n${'#'.repeat(+level + 1)} ${inner.replace(/\s+/g, ' ')}\n\n`,
+      )
+      .replace(
+        /<tr\b[^>]*>([\s\S]*?)<\/tr>/g,
+        (_, row) =>
+          `\n- ${(row.match(/<t[hd]\b[\s\S]*?<\/t[hd]>/g) ?? [])
+            .map((cell) => cell.replace(/<[^>]+>/g, ' ').trim())
+            .filter(Boolean)
+            .join(' | ')}\n`,
+      )
       .replace(/<li\b[^>]*>/g, '\n- ')
-      .replace(/<\/?(p|div|section|article|header|ul|ol|li|dl|dt|dd|a|summary|details|table|thead|tbody)\b[^>]*>/g, '\n')
+      .replace(
+        /<\/?(p|div|section|article|header|ul|ol|li|dl|dt|dd|a|summary|details|table|thead|tbody)\b[^>]*>/g,
+        '\n',
+      )
       .replace(/<[^>]+>/g, ''),
   )
     .split('\n')
@@ -230,6 +246,21 @@ function plainText(html) {
     .trim();
 }
 
+// The server sends text files without naming their character set, so browsers can
+// garble anything fancier than plain punctuation.
+const ascii = (text) =>
+  text
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u201c\u201d]/g, '"')
+    .replace(/\s*\u2014\s*/g, ' - ')
+    .replace(/\u2013/g, '-')
+    .replace(/\u2026/g, '...')
+    .replace(/\u00b7/g, '|')
+    .replace(/\u00a9/g, '(c)')
+    .replace(/\u00a0/g, ' ')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+
 const link = (title, path, about) => `- [${title}](${absolute(path)}): ${about}`;
 const priceOf = (p) => `${formatPrice(p.amountSen)}${p.interval ? ' a month' : ' one-off'}`;
 const intro =
@@ -238,47 +269,63 @@ const intro =
 
 writeFileSync(
   join(dist, 'llms.txt'),
-  intro +
-    [
-      `- Based in: ${legal.address}`,
-      `- Email: ${legal.email}`,
-      `- WhatsApp: ${legal.phone}`,
-      `- Experience: ${company.projects} projects for ${company.clients} clients since ${company.founded}`,
-      `- Countries served: ${company.countries.join(', ')}`,
-      `- Prices are in Malaysian ringgit (RM). No tax is added at checkout.`,
-    ].join('\n') +
-    `\n\n## Services\n\n${services.map((s) => link(s.title, `/services/${s.slug}`, s.tagline)).join('\n')}` +
-    `\n\n## Packages and prices\n\n${products.map((p) => `- ${p.name}: ${priceOf(p)}. ${p.tagline}`).join('\n')}\n` +
-    link('Compare the packages', '/packages', 'what each one includes, and what happens after you order') +
-    `\n\n## About and help\n\n` +
-    [
-      link('About us', '/about', 'vision, mission, values and how we work'),
-      link('Questions and answers', '/faq', 'prices, payment, timing, ownership, cancelling and support'),
-      link('Contact', '/contact', 'email, WhatsApp and a short form'),
-      link('Start a project', '/start-a-project', 'tell us what you need and get a reply within one business day'),
-    ].join('\n') +
-    `\n\n## Work\n\n${projects.map((p) => link(p.name, `/work/${p.slug}`, p.description)).join('\n')}` +
-    `\n\n## Articles\n\n${insights.map((a) => link(a.title, `/insights/${a.slug}`, a.excerpt)).join('\n')}` +
-    `\n\n## Optional\n\n` +
-    [
-      `- [Everything on this site in one text file](${SITE_URL}/llms-full.txt)`,
-      link('Terms of sale', '/terms', 'what you get, cancelling and refunds'),
-      link('Privacy notice', '/privacy', 'what the site collects'),
-    ].join('\n') +
-    '\n',
+  ascii(
+    intro +
+      [
+        `- Based in: ${legal.address}`,
+        `- Email: ${legal.email}`,
+        `- WhatsApp: ${legal.phone}`,
+        `- Experience: ${company.projects} projects for ${company.clients} clients since ${company.founded}`,
+        `- Countries served: ${company.countries.join(', ')}`,
+        `- Prices are in Malaysian ringgit (RM). No tax is added at checkout.`,
+      ].join('\n') +
+      `\n\n## Services\n\n${services.map((s) => link(s.title, `/services/${s.slug}`, s.tagline)).join('\n')}` +
+      `\n\n## Packages and prices\n\n${products.map((p) => `- ${p.name}: ${priceOf(p)}. ${p.tagline}`).join('\n')}\n` +
+      link(
+        'Compare the packages',
+        '/packages',
+        'what each one includes, and what happens after you order',
+      ) +
+      `\n\n## About and help\n\n` +
+      [
+        link('About us', '/about', 'vision, mission, values and how we work'),
+        link(
+          'Questions and answers',
+          '/faq',
+          'prices, payment, timing, ownership, cancelling and support',
+        ),
+        link('Contact', '/contact', 'email, WhatsApp and a short form'),
+        link(
+          'Start a project',
+          '/start-a-project',
+          'tell us what you need and get a reply within one business day',
+        ),
+      ].join('\n') +
+      `\n\n## Work\n\n${projects.map((p) => link(p.name, `/work/${p.slug}`, p.description)).join('\n')}` +
+      `\n\n## Articles\n\n${insights.map((a) => link(a.title, `/insights/${a.slug}`, a.excerpt)).join('\n')}` +
+      `\n\n## Optional\n\n` +
+      [
+        `- [Everything on this site in one text file](${SITE_URL}/llms-full.txt)`,
+        link('Terms of sale', '/terms', 'what you get, cancelling and refunds'),
+        link('Privacy notice', '/privacy', 'what the site collects'),
+      ].join('\n') +
+      '\n',
+  ),
 );
 
 const forms = ['/start-a-project', '/contact'];
 writeFileSync(
   join(dist, 'llms-full.txt'),
-  intro +
-    staticPaths
-      .filter((path) => !forms.includes(path))
-      .map((path) => {
-        const html = readFileSync(join(dist, path, 'index.html'), 'utf8');
-        return `---\n\nPage: ${absolute(path)}\n\n${plainText(html)}\n`;
-      })
-      .join('\n'),
+  ascii(
+    intro +
+      staticPaths
+        .filter((path) => !forms.includes(path))
+        .map((path) => {
+          const html = readFileSync(join(dist, path, 'index.html'), 'utf8');
+          return `---\n\nPage: ${absolute(path)}\n\n${plainText(html)}\n`;
+        })
+        .join('\n'),
+  ),
 );
 
 // --- api/_catalogue.php ----------------------------------------------------
@@ -298,4 +345,6 @@ writeFileSync(
 );
 
 rmSync(join(root, 'dist-ssr'), { recursive: true, force: true });
-console.log(`prerendered ${written} pages + 404.html, sitemap.xml, robots.txt, llms.txt, llms-full.txt`);
+console.log(
+  `prerendered ${written} pages + 404.html, sitemap.xml, robots.txt, llms.txt, llms-full.txt`,
+);
