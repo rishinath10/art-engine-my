@@ -76,5 +76,5 @@ ErrorDocument 404 /404.html
   AddType image/webp .webp
   AddType application/xml .xml
   # the plain text versions carry curly quotes and dashes
-  AddCharset utf-8 .txt .xml
+  AddType 'text/plain; charset=utf-8' .txt
 </IfModule>
